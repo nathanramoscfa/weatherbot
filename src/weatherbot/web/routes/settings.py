@@ -8,6 +8,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request, s
 
 from weatherbot.services.config import (
     ENVIRONMENT_OVERRIDES,
+    LAN_FIELDS,
     RETENTION_MAX_DAYS,
     RETENTION_MIN_DAYS,
     ConfigError,
@@ -84,6 +85,7 @@ def _origin_responses(origins: "Sequence[SettingOrigin]") -> tuple[SettingOrigin
             applies=applies_at(item.table, item.key),
         )
         for item in origins
+        if not (item.table == "web" and item.key in LAN_FIELDS) and not isinstance(item.value, list)
     )
 
 
@@ -215,7 +217,10 @@ def get_retention(
         ),
     )
     configured_days = (
-        int(retention_origin.value) if not isinstance(retention_origin.value, bool) else 0
+        int(retention_origin.value)
+        if isinstance(retention_origin.value, (str, int, float))
+        and not isinstance(retention_origin.value, bool)
+        else 0
     )
     plan_days = (
         days

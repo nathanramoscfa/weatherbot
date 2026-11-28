@@ -32,7 +32,7 @@ app = typer.Typer(
 JsonOption = Annotated[bool, typer.Option("--json", help="Print one JSON document.")]
 
 
-def _value(value: str | float | bool) -> str:  # noqa: FBT001 - a setting's value, printed
+def _value(value: str | float | bool | list[str]) -> str:  # noqa: FBT001 - renders setting values
     if isinstance(value, bool):
         return "true" if value else "false"
     return str(value)

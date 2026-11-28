@@ -4,6 +4,30 @@
  */
 
 export interface paths {
+    "/api/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Session
+         * @description Set a 30-day, HTTP-only LAN session cookie after checking the token.
+         */
+        post: operations["start_session_api_session_post"];
+        /**
+         * End Session
+         * @description Clear the browser's LAN session cookie.
+         */
+        delete: operations["end_session_api_session_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -2331,6 +2355,8 @@ export interface components {
             corpus: boolean;
             /** @description The AI's state and today's spend against its cap. */
             ai: components["schemas"]["AiHealth"];
+            /** @description Whether LAN mode is enabled and listening. */
+            lan: components["schemas"]["LanHealth"];
             /**
              * Notice
              * @description One-line informational-only disclaimer notice.
@@ -2512,6 +2538,20 @@ export interface components {
              * @description Plain-English explanation of what the threshold bounds.
              */
             description: string;
+        };
+        /**
+         * LanHealth
+         * @description Configuration and listener status for LAN mode.
+         */
+        LanHealth: {
+            /** Enabled */
+            enabled: boolean;
+            /** Address */
+            address: string | null;
+            /** Listening */
+            listening: boolean;
+            /** Problems */
+            problems: string[];
         };
         /**
          * LocationAlertResponse
@@ -4029,6 +4069,17 @@ export interface components {
         /** @enum {string} */
         SectionName: "situation" | "what_it_means_here" | "timeline" | "actions" | "sources";
         /**
+         * SessionRequest
+         * @description A LAN token submitted in the request body.
+         */
+        SessionRequest: {
+            /**
+             * Token
+             * Format: password
+             */
+            token: string;
+        };
+        /**
          * SettingChangeRequest
          * @description One setting change in ``PUT /api/settings``.
          */
@@ -5491,6 +5542,76 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    start_session_api_session_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    end_session_api_session_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get_health_api_health_get: {
         parameters: {
             query?: never;

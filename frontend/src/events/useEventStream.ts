@@ -17,6 +17,7 @@ export const STREAM_EVENT_DOM_NAME = "weatherbot:stream-event";
 export interface UseEventStreamOptions {
   readonly onNotificationDisplay?: (event: StreamEvent) => void;
   readonly url?: string;
+  readonly enabled?: boolean;
 }
 
 export interface UseEventStreamResult {
@@ -54,7 +55,7 @@ function isStreamEvent(value: unknown): value is StreamEvent {
 export function useEventStream(
   options: UseEventStreamOptions = {},
 ): UseEventStreamResult {
-  const { onNotificationDisplay, url = "/api/events" } = options;
+  const { onNotificationDisplay, url = "/api/events", enabled = true } = options;
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<EventStreamStatus>("connecting");
   const [lastEventId, setLastEventId] = useState<number | null>(null);
@@ -66,7 +67,7 @@ export function useEventStream(
   }, [onNotificationDisplay]);
 
   useEffect(() => {
-    if (typeof EventSource === "undefined") {
+    if (!enabled || typeof EventSource === "undefined") {
       return undefined;
     }
 
@@ -141,7 +142,7 @@ export function useEventStream(
       source.removeEventListener("message", handleMessage);
       source.close();
     };
-  }, [queryClient, url]);
+  }, [enabled, queryClient, url]);
 
   return { status, lastEventId };
 }

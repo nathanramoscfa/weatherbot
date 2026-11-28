@@ -112,6 +112,12 @@
       "stale": false
     }
   ],
+  "lan": {
+    "address": null,
+    "enabled": false,
+    "listening": false,
+    "problems": []
+  },
   "next_product_at": "2026-10-13T03:00:00Z",
   "notice": "Informational only; never a substitute for official guidance. See DISCLAIMER.md.",
   "now": "2026-10-13T01:35:00Z",

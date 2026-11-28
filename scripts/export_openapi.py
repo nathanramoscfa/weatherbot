@@ -77,7 +77,7 @@ def openapi_schema() -> dict[str, object]:
             paths=paths,
             settings=Settings(),
         )
-        app = create_app(state)
+        app = create_app(state, document_lan=True)
         schema = app.openapi()
         _include_stream_event_schemas(schema)
         return schema

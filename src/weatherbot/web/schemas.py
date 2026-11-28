@@ -121,6 +121,15 @@ class AiHealth(_ApiModel):
     )
 
 
+class LanHealth(_ApiModel):
+    """Configuration and listener status for LAN mode."""
+
+    enabled: bool
+    address: str | None
+    listening: bool
+    problems: list[str]
+
+
 class HealthResponse(_ApiModel):
     """Response document for ``GET /api/health``."""
 
@@ -143,6 +152,7 @@ class HealthResponse(_ApiModel):
         )
     )
     ai: AiHealth = Field(description="The AI's state and today's spend against its cap.")
+    lan: LanHealth = Field(description="Whether LAN mode is enabled and listening.")
     notice: str = Field(description="One-line informational-only disclaimer notice.")
 
 

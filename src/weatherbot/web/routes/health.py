@@ -23,6 +23,7 @@ from weatherbot.web.schemas import (
     DatabaseHealth,
     HealthResponse,
     HeartbeatHealth,
+    LanHealth,
     SchedulerHealth,
     UiHealth,
 )
@@ -107,6 +108,11 @@ def get_health(request: Request) -> HealthResponse:
         )
     )
 
+    web = state.settings.web
+    lan_problems = list(state.lan_problems)
+    bind_problem = cast("str | None", request.app.state.lan_bind_problem)
+    if bind_problem is not None:
+        lan_problems.append(bind_problem)
     return HealthResponse(
         version=__version__,
         started_at=state.started_at.astimezone(UTC),
@@ -119,5 +125,11 @@ def get_health(request: Request) -> HealthResponse:
         ui=UiHealth(present=bundle.present, index_sha256=bundle.index_sha256),
         corpus=state.corpus is not None,
         ai=ai_health(state),
+        lan=LanHealth(
+            enabled=web.lan,
+            address=(web.lan_address or None) if web.lan else None,
+            listening=cast("bool", request.app.state.lan_listening),
+            problems=lan_problems,
+        ),
         notice=NOTICE,
     )

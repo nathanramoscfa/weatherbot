@@ -22,13 +22,24 @@ import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta, tzinfo
+from ipaddress import IPv6Address, ip_address
 from pathlib import Path
 from typing import Final, Literal, Self, cast
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import platformdirs
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, ValidationInfo, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PrivateAttr,
+    ValidationError,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
+from pydantic_core import ErrorDetails
 
 from weatherbot.models import (
     BAND_FLOORS,
@@ -97,6 +108,9 @@ ENVIRONMENT_OVERRIDES: Final[Mapping[tuple[str, str], str]] = {
     ("web", "host"): "WEATHERBOT_WEB_HOST",
     ("web", "port"): "WEATHERBOT_WEB_PORT",
     ("web", "corpus"): "WEATHERBOT_WEB_CORPUS",
+    ("web", "lan"): "WEATHERBOT_WEB_LAN",
+    ("web", "lan_address"): "WEATHERBOT_WEB_LAN_ADDRESS",
+    ("web", "lan_hosts"): "WEATHERBOT_WEB_LAN_HOSTS",
     ("ai", "enabled"): "WEATHERBOT_AI_ENABLED",
     ("ai", "model"): "WEATHERBOT_AI_MODEL",
     ("ai", "summary_model"): "WEATHERBOT_AI_SUMMARY_MODEL",
@@ -422,12 +436,42 @@ class NotificationSettings(_Section):
         return QuietHours.parse(self.quiet_hours_start, self.quiet_hours_end, zone)
 
 
+LAN_FIELDS: Final = frozenset({"lan", "lan_address", "lan_hosts"})
+_LAN_ADDRESS_REQUIRED: Final = "[web] lan_address is required when LAN mode is enabled"
+_RECOVER_LAN: Final = object()
+_HOST_LABEL: Final = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+_HOST_LENGTH_LIMIT: Final = 253
+
+
+def _lan_host(value: str) -> str:
+    try:
+        if "%" not in value:
+            return ip_address(value).compressed
+    except ValueError:
+        pass
+    if len(value) <= _HOST_LENGTH_LIMIT and all(
+        _HOST_LABEL.fullmatch(label) for label in value.split(".")
+    ):
+        return value
+    message = "[web] lan_hosts entries must be lowercase host names or IP addresses without ports"
+    raise ValueError(message)
+
+
 class WebSettings(_Section):
-    """``[web]``: the local loopback host, port, and optional replay corpus directory."""
+    """``[web]``: the local web server, optional LAN listener, and replay corpus."""
 
     host: str = "127.0.0.1"
     port: int = Field(default=8765, ge=0, le=65535)
     corpus: str = ""
+    lan: bool = False
+    lan_address: str = ""
+    lan_hosts: list[str] = Field(default_factory=list)
+    _lan_config_problems: tuple[str, ...] = PrivateAttr(default=())
+
+    @property
+    def lan_config_problems(self) -> tuple[str, ...]:
+        """Report configuration errors recovered during a loopback-only startup."""
+        return self._lan_config_problems
 
     @field_validator("host")
     @classmethod
@@ -435,7 +479,7 @@ class WebSettings(_Section):
         cleaned = value.strip()
         if cleaned not in LOOPBACK_HOSTS:
             message = (
-                "[web] host must be 127.0.0.1, ::1, or localhost (remote access belongs to Phase 8)"
+                "[web] host must be 127.0.0.1, ::1, or localhost (see [web] lan for LAN access)"
             )
             raise ValueError(message)
         return cleaned
@@ -452,6 +496,54 @@ class WebSettings(_Section):
     @classmethod
     def _strip_corpus(cls, value: str) -> str:
         return value.strip()
+
+    @field_validator("lan_address")
+    @classmethod
+    def _specific_lan_address(cls, value: str) -> str:
+        if not value:
+            return value
+        message = "[web] lan_address must be a specific private or shared-space IP address"
+        try:
+            address = ip_address(value)
+        except ValueError:
+            raise ValueError(message) from None
+        if (
+            address.is_loopback
+            or address.is_unspecified
+            or address.is_multicast
+            or address.is_link_local
+            or address.is_global
+            or address.is_reserved
+            or (isinstance(address, IPv6Address) and (address.scope_id or address.ipv4_mapped))
+        ):
+            raise ValueError(message)
+        return address.compressed
+
+    @field_validator("lan_hosts", mode="before")
+    @classmethod
+    def _split_lan_hosts(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [host.strip() for host in value.split(",")] if value.strip() else []
+        return value
+
+    @field_validator("lan_hosts")
+    @classmethod
+    def _validate_lan_hosts(cls, value: list[str]) -> list[str]:
+        return [_lan_host(host) for host in value]
+
+    @model_validator(mode="after")
+    def _require_lan_address(self, info: ValidationInfo) -> Self:
+        if self.lan and not self.lan_address:
+            if info.context is not _RECOVER_LAN:
+                raise ValueError(_LAN_ADDRESS_REQUIRED)
+            self._lan_config_problems = (_LAN_ADDRESS_REQUIRED,)
+        return self
+
+    def with_lan_problems(self, problems: tuple[str, ...]) -> Self:
+        """Copy the effective settings with sanitized startup diagnostics."""
+        updated = self.model_copy()
+        updated._lan_config_problems = problems  # noqa: SLF001 - private state on the same model
+        return updated
 
     def address(self, port: int | None = None) -> str:
         """Return the ``http://...`` dashboard URL for ``self.host`` and ``port``."""
@@ -574,11 +666,20 @@ def validate_settings_document(
     environ: Mapping[str, str] | None = None,
     *,
     source: str = SETTINGS_FILE,
+    tolerate_lan_errors: bool = False,
 ) -> Settings:
     """Validate a parsed TOML document and merge ``WEATHERBOT_*`` environment overrides."""
     env = os.environ if environ is None else environ
+    file_settings = dict(document)
+    web = document.get("web")
+    if isinstance(web, dict):
+        file_settings["web"] = {
+            key: value
+            for key, value in cast("dict[str, object]", web).items()
+            if key not in LAN_FIELDS
+        }
     try:
-        Settings.model_validate(document)
+        Settings.model_validate(file_settings)
     except ValidationError as error:
         raise ConfigError(_describe(error, {}, source)) from None
     # Validated above: every top-level value is one of the known tables.
@@ -589,10 +690,27 @@ def validate_settings_document(
         if value:
             merged.setdefault(table, {})[key] = value
             origin[table, key] = variable
+    validation_context = _RECOVER_LAN if tolerate_lan_errors else None
     try:
-        return Settings.model_validate(merged)
+        return Settings.model_validate(merged, context=validation_context)
     except ValidationError as error:
-        raise ConfigError(_describe(error, origin, source)) from None
+        errors = error.errors(include_input=False, include_url=False, include_context=False)
+        lan_keys = {("web", key) for key in LAN_FIELDS}
+        if not tolerate_lan_errors or any(item["loc"][:2] not in lan_keys for item in errors):
+            raise ConfigError(_describe(error, origin, source)) from None
+        return _recover_lan_settings(merged, errors)
+
+
+def _recover_lan_settings(
+    merged: dict[str, dict[str, object]], errors: list[ErrorDetails]
+) -> Settings:
+    invalid_keys = {item["loc"][1] for item in errors}
+    merged["web"] = {key: value for key, value in merged["web"].items() if key not in invalid_keys}
+    settings = Settings.model_validate(merged, context=_RECOVER_LAN)
+    problems = tuple(f"[web] {item['loc'][1]}: {item['msg']}" for item in errors)
+    if "lan_address" not in invalid_keys:
+        problems += settings.web.lan_config_problems
+    return settings.model_copy(update={"web": settings.web.with_lan_problems(problems)})
 
 
 def _read_file(path: Path) -> dict[str, object]:
@@ -603,7 +721,9 @@ def _read_file(path: Path) -> dict[str, object]:
     return parse_settings_toml(text, source=path.name)
 
 
-def load_settings(paths: AppPaths, environ: Mapping[str, str] | None = None) -> Settings:
+def load_settings(
+    paths: AppPaths, environ: Mapping[str, str] | None = None, *, tolerate_lan_errors: bool = False
+) -> Settings:
     """Read ``weatherbot.toml`` and the ``WEATHERBOT_*`` overrides.
 
     The precedence is environment, then file, then default. The configuration never
@@ -612,6 +732,7 @@ def load_settings(paths: AppPaths, environ: Mapping[str, str] | None = None) -> 
     Args:
         paths: Where ``weatherbot.toml`` lives; a missing file means the defaults.
         environ: The environment; ``os.environ`` when omitted.
+        tolerate_lan_errors: Keep loopback usable and attach LAN startup refusals to the settings.
 
     Returns:
         The settings.
@@ -622,7 +743,9 @@ def load_settings(paths: AppPaths, environ: Mapping[str, str] | None = None) -> 
     """
     source = paths.settings_path.name
     document = _read_file(paths.settings_path)
-    return validate_settings_document(document, environ, source=source)
+    return validate_settings_document(
+        document, environ, source=source, tolerate_lan_errors=tolerate_lan_errors
+    )
 
 
 class LiveSettings:
@@ -650,7 +773,7 @@ class LiveSettings:
     def __call__(self) -> Settings:
         """Return ``first`` with its ``notifications`` and ``retention`` tables updated."""
         try:
-            loaded = load_settings(self._paths, self._environ)
+            loaded = load_settings(self._paths, self._environ, tolerate_lan_errors=True)
         except (ConfigError, OSError, UnicodeDecodeError) as error:
             if not self._warned:
                 self._warned = True
@@ -680,20 +803,21 @@ class SettingOrigin:
 
     table: str
     key: str
-    value: SettingValue
+    value: SettingValue | list[str]
     origin: SettingOriginKind
     variable: str
     """The environment variable that overrides it."""
 
 
 def setting_origins(
-    paths: AppPaths, environ: Mapping[str, str] | None = None
+    paths: AppPaths, environ: Mapping[str, str] | None = None, *, settings: Settings | None = None
 ) -> tuple[SettingOrigin, ...]:
     """Say every setting's effective value and its origin: environment, file, or default.
 
     Args:
         paths: Where ``weatherbot.toml`` lives.
         environ: The environment; ``os.environ`` when omitted.
+        settings: Already resolved settings, including any LAN startup diagnostics.
 
     Returns:
         One entry per setting, table by table in ``Settings``' order.
@@ -702,7 +826,7 @@ def setting_origins(
         ConfigError: The settings do not load (``load_settings``).
     """
     env = os.environ if environ is None else environ
-    settings = load_settings(paths, env)
+    settings = load_settings(paths, env) if settings is None else settings
     document = _read_file(paths.settings_path)
     entries: list[SettingOrigin] = []
     for table in Settings.model_fields:
@@ -718,6 +842,6 @@ def setting_origins(
                 origin = "environment"
             elif key in in_file:
                 origin = "file"
-            value = cast("SettingValue", getattr(section, key))
+            value = cast("SettingValue | list[str]", getattr(section, key))
             entries.append(SettingOrigin(table, key, value, origin, variable))
     return tuple(entries)

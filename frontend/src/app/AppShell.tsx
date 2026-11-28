@@ -16,7 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { Toast } from "radix-ui";
-import { useCallback, useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import { ApiRequestError, apiClient } from "../api/client.ts";
 import { queryKeys } from "../api/keys.ts";
@@ -25,6 +25,8 @@ import {
   type StreamEvent,
   useEventStream,
 } from "../events/useEventStream.ts";
+import { needsLanToken, subscribeToLanAuth } from "../lan/authState.ts";
+import { TokenPrompt } from "../lan/TokenPrompt.tsx";
 import { deliverBrowserNotification } from "../notifications/notify.ts";
 import { formatUtc } from "../pages/format.ts";
 import { Callout } from "../ui/Callout.tsx";
@@ -144,6 +146,7 @@ export function AppShell({
   fetchHealth = defaultFetchHealth,
 }: AppShellProps) {
   const [toastEvents, setToastEvents] = useState<StreamEvent[]>([]);
+  const tokenNeeded = useSyncExternalStore(subscribeToLanAuth, needsLanToken);
 
   const handleNotificationDisplay = useCallback(
     (event: StreamEvent) => {
@@ -155,17 +158,27 @@ export function AppShell({
   );
 
   const eventStream = useEventStream({
+    enabled: !tokenNeeded,
     onNotificationDisplay: handleNotificationDisplay,
   });
   const healthQuery = useQuery({
     queryKey: queryKeys.health(),
     queryFn: fetchHealth,
+    enabled: !tokenNeeded,
   });
 
   const health = healthQuery.data;
   const navBadges = useNavBadges(health, healthQuery.dataUpdatedAt);
   const staleItems = health?.stale ? formatStaleHeartbeats(health) : [];
   const noticeText = health?.notice ?? DEFAULT_DISCLAIMER_NOTICE;
+
+  if (tokenNeeded) {
+    return (
+      <main className="min-h-screen bg-surface-page px-3 py-8 text-ink sm:px-6">
+        <TokenPrompt />
+      </main>
+    );
+  }
 
   return (
     <Toast.Provider swipeDirection="right" duration={10000}>
@@ -185,6 +198,11 @@ export function AppShell({
             </Link>
 
             <div className="flex flex-wrap items-center gap-2">
+              {health?.lan?.enabled && (
+                <span className="inline-flex items-center rounded-pill border border-line bg-surface-inset px-2.5 py-1 text-sm text-ink-muted">
+                  LAN mode{health.lan.address ? ` (${health.lan.address})` : ""}
+                </span>
+              )}
               {eventStream.status === "reconnecting" ? (
                 <div
                   role="status"

@@ -5,6 +5,57 @@
     "version": "2.0.0.dev0"
   },
   "paths": {
+    "/api/session": {
+      "post": {
+        "summary": "Start Session",
+        "description": "Set a 30-day, HTTP-only LAN session cookie after checking the token.",
+        "operationId": "start_session_api_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "End Session",
+        "description": "Clear the browser's LAN session cookie.",
+        "operationId": "end_session_api_session_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "summary": "Get Health",
@@ -4746,6 +4797,10 @@
             "$ref": "#/components/schemas/AiHealth",
             "description": "The AI's state and today's spend against its cap."
           },
+          "lan": {
+            "$ref": "#/components/schemas/LanHealth",
+            "description": "Whether LAN mode is enabled and listening."
+          },
           "notice": {
             "type": "string",
             "title": "Notice",
@@ -4766,6 +4821,7 @@
           "ui",
           "corpus",
           "ai",
+          "lan",
           "notice"
         ],
         "title": "HealthResponse",
@@ -5069,6 +5125,46 @@
         ],
         "title": "LadderThresholdResponse",
         "description": "One running engine threshold reported by ``GET /api/ladder``."
+      },
+      "LanHealth": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "listening": {
+            "type": "boolean",
+            "title": "Listening"
+          },
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Problems"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled",
+          "address",
+          "listening",
+          "problems"
+        ],
+        "title": "LanHealth",
+        "description": "Configuration and listener status for LAN mode."
       },
       "LocationAlertResponse": {
         "properties": {
@@ -7785,6 +7881,22 @@
           "actions",
           "sources"
         ]
+      },
+      "SessionRequest": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "format": "password",
+            "title": "Token",
+            "writeOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "SessionRequest",
+        "description": "A LAN token submitted in the request body."
       },
       "SettingChangeRequest": {
         "properties": {

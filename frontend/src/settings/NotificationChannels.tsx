@@ -7,6 +7,7 @@ import { queryKeys } from "../api/keys.ts";
 import type { components } from "../api/schema.ts";
 import {
   type BrowserNotificationPermission,
+  browserNotificationUnavailableMessage,
   getBrowserNotificationPermission,
   readBrowserNotificationsEnabled,
   requestBrowserNotificationPermission,
@@ -124,6 +125,7 @@ export function NotificationChannels() {
   };
 
   const channels = channelsQuery.data?.channels ?? [];
+  const browserUnavailable = browserNotificationUnavailableMessage();
 
   return (
     <Card
@@ -185,9 +187,8 @@ export function NotificationChannels() {
             <code>{browserPermission}</code>)
           </p>
           <p className="text-slate-600 dark:text-slate-300">
-            In-page notification toasts always appear when a notification event
-            arrives while this dashboard is open. Turning this switch on also
-            fires a system Web Notification when the tab is hidden.
+            {browserUnavailable ??
+              "In-page notification toasts always appear when a notification event arrives while this dashboard is open. Turning this switch on also fires a system Web Notification when the tab is hidden."}
           </p>
         </div>
 
@@ -197,6 +198,7 @@ export function NotificationChannels() {
             role="switch"
             aria-checked={browserNotifEnabled}
             aria-label="Browser notifications"
+            disabled={browserUnavailable !== null}
             onClick={() => void handleToggleBrowserNotifications()}
             className={`rounded-md px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
               browserNotifEnabled

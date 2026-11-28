@@ -39,7 +39,7 @@ from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, Literal
+from typing import TYPE_CHECKING, Final, Literal, cast
 from urllib.parse import urlsplit
 from uuid import UUID
 
@@ -54,6 +54,7 @@ from weatherbot.services.config import (
     WebSettings,
 )
 from weatherbot.services.health import Staleness, staleness
+from weatherbot.services.lan import lan_problems
 from weatherbot.services.network import Network
 from weatherbot.services.notifications import NotificationService, StoredDelivery
 from weatherbot.services.persistence.database import (
@@ -499,10 +500,11 @@ WEB_TIMEOUT_S: Final = 2.0
 DEFAULT_WEB_PORT: Final = 8765
 
 
-async def web_check(  # noqa: PLR0911, PLR0913 - early returns and keyword-only probe seams
+async def web_check(  # noqa: C901, PLR0911, PLR0913 - early returns and keyword-only probe seams
     judged: Sequence[Staleness] | None,
     *,
     web_settings: WebSettings | None = None,
+    environ: Mapping[str, str] | None = None,
     data_dir_overridden: bool = False,
     expected_version: str = __version__,
     expected_head: str | None = None,
@@ -517,6 +519,9 @@ async def web_check(  # noqa: PLR0911, PLR0913 - early returns and keyword-only 
     passes when ``version`` and ``database.head`` match this installation, naming the
     dashboard address in ``detail``, and fails otherwise.
     """
+    settings = web_settings if web_settings is not None else WebSettings()
+    if problems := lan_problems(settings, environ):
+        return Check("web", "fail", f"LAN mode cannot start: {', '.join(problems)}")
     if data_dir_overridden:
         return Check("web", "skip", f"{DATA_DIR_VARIABLE} is set: machine checks are skipped")
     if judged is None:
@@ -530,7 +535,6 @@ async def web_check(  # noqa: PLR0911, PLR0913 - early returns and keyword-only 
     if serve_row.stale:
         return Check("web", "skip", "serve runner heartbeat is stale")
 
-    settings = web_settings if web_settings is not None else WebSettings()
     address = settings.address(settings.port or DEFAULT_WEB_PORT)
     url = f"{address}/api/health"
     head = head_revision() if expected_head is None else expected_head
@@ -571,7 +575,20 @@ async def web_check(  # noqa: PLR0911, PLR0913 - early returns and keyword-only 
             f"{address} reported version={got_version} head={got_head}, "
             f"expected version={expected_version} head={head}",
         )
+    if settings.lan:
+        return _check_lan_listener(
+            settings.lan_address, cast("dict[str, object]", payload).get("lan")
+        )
     return Check("web", "pass", f"dashboard reachable at {address}")
+
+
+def _check_lan_listener(address: str, payload: object) -> Check:
+    health = cast("dict[str, object]", payload) if isinstance(payload, dict) else {}
+    if health.get("enabled") is not True or health.get("listening") is not True:
+        return Check("web", "fail", f"LAN mode at {address}: socket is not listening")
+    if health.get("address") != address:
+        return Check("web", "fail", f"LAN mode is listening on a different address than {address}")
+    return Check("web", "pass", f"LAN mode is listening at {address}")
 
 
 AI_OFF: Final = "turned off by [ai] enabled"
@@ -907,6 +924,7 @@ async def diagnose(  # noqa: PLR0913 - the local state, then the probe's inputs,
         w_check = await web_check(
             judged,
             web_settings=web_settings,
+            environ=environ,
             data_dir_overridden=overridden,
             transport=web_transport,
         )
@@ -923,6 +941,7 @@ async def diagnose(  # noqa: PLR0913 - the local state, then the probe's inputs,
         w_check = await web_check(
             None,
             web_settings=web_settings,
+            environ=environ,
             data_dir_overridden=overridden,
             transport=web_transport,
         )

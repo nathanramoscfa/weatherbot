@@ -18,6 +18,7 @@ from source_support import NOW
 
 from weatherbot.services.ai.caller import request_kwargs
 from weatherbot.services.ai.schemas import Briefing, ChangeSummary, OutlookNarration
+from weatherbot.services.lan import TOKEN_VARIABLE
 
 if TYPE_CHECKING:
     from pydantic import BaseModel
@@ -217,6 +218,23 @@ def test_the_demo_environment_drops_every_credential_and_sets_the_ai_options(
     assert "WEATHERBOT_RETENTION_HISTORY_DAYS" not in environ
     toml_path = tmp_path / "config" / "weatherbot.toml"
     assert toml_path.read_text(encoding="utf-8") == "[retention]\nhistory_days = 30\n"
+
+
+def test_the_demo_ignores_inherited_lan_settings(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, lan_address: str, lan_credential: str
+) -> None:
+    lan_overrides = {
+        "WEATHERBOT_WEB_LAN_ADDRESS": lan_address,
+        "WEATHERBOT_WEB_LAN_HOSTS": "weather.home",
+        TOKEN_VARIABLE: lan_credential,
+    }
+    environ = {"WEATHERBOT_WEB_LAN": "true", **lan_overrides}
+    monkeypatch.setattr(os, "environ", environ)
+
+    _configure_demo_environ(tmp_path, _parse_args([]))
+
+    assert environ["WEATHERBOT_WEB_LAN"] == "false"
+    assert environ.keys().isdisjoint(lan_overrides)
 
 
 def test_each_request_kind_is_named_from_its_path_and_body() -> None:

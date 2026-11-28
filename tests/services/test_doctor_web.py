@@ -6,12 +6,14 @@ from datetime import timedelta
 from pathlib import Path
 
 import httpx
+import pytest
 from source_support import NOW
 
 from weatherbot import __version__
 from weatherbot.services.config import AppPaths, Settings, WebSettings
 from weatherbot.services.doctor import Check, web_check
 from weatherbot.services.health import staleness
+from weatherbot.services.lan import TOKEN_VARIABLE
 from weatherbot.services.persistence.database import head_revision, open_database
 from weatherbot.services.persistence.repositories import Heartbeat
 from weatherbot.web.app import WebState, create_app
@@ -137,3 +139,40 @@ def test_web_check_fails_when_server_unreachable_or_errors() -> None:
     )
     assert bad_status.status == "fail"
     assert "503" in bad_status.detail
+
+
+def test_web_check_reports_invalid_lan_config_without_probing(lan_address: str) -> None:
+    result = asyncio.run(
+        web_check(None, web_settings=WebSettings(lan=True, lan_address=lan_address), environ={})
+    )
+    assert result.status == "fail"
+    assert "LAN mode" in result.detail
+    assert TOKEN_VARIABLE in result.detail
+
+
+@pytest.mark.parametrize("listening", [False, True])
+def test_web_check_reports_lan_listener_status(
+    lan_address: str, lan_credential: str, *, listening: bool
+) -> None:
+    fresh = staleness([_serve_heartbeat()], NOW)
+    result = asyncio.run(
+        web_check(
+            fresh,
+            web_settings=WebSettings(lan=True, lan_address=lan_address),
+            environ={TOKEN_VARIABLE: lan_credential},
+            transport=httpx.MockTransport(
+                lambda _request: httpx.Response(
+                    200,
+                    json={
+                        "version": __version__,
+                        "database": {"head": head_revision()},
+                        "lan": {"enabled": True, "listening": listening, "address": lan_address},
+                    },
+                )
+            ),
+        )
+    )
+    assert result.status == ("pass" if listening else "fail")
+    assert "LAN mode" in result.detail
+    assert lan_address in result.detail
+    assert lan_credential not in result.detail

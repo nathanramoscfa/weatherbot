@@ -181,7 +181,7 @@ def start(runtime: Runtime, *, verbose: bool) -> Context:
     try:
         paths = AppPaths.resolve(runtime.environ)
         exists = paths.settings_path.is_file()
-        settings = load_settings(paths, runtime.environ)
+        settings = load_settings(paths, runtime.environ, tolerate_lan_errors=True)
     except ConfigError as error:
         problem = str(error)
     configure_logging("DEBUG" if verbose else settings.logging.level, environ=runtime.environ)
