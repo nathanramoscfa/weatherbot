@@ -83,7 +83,7 @@ def test_config_show_json_includes_web_table() -> None:
         "example.com",
     ],
 )
-def test_non_loopback_web_host_raises_config_error_naming_phase_8_and_never_value(
+def test_non_loopback_web_host_raises_config_error_naming_lan_and_never_value(
     bad_host: str,
 ) -> None:
     paths = AppPaths.resolve()
@@ -94,7 +94,7 @@ def test_non_loopback_web_host_raises_config_error_naming_phase_8_and_never_valu
 
     message = str(exc_info.value)
     assert "[web] host" in message
-    assert "Phase 8" in message
+    assert "[web] lan" in message
     assert bad_host not in message.replace("::1", "")
 
 

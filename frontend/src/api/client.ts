@@ -1,5 +1,6 @@
 // frontend/src/api/client.ts
 import createClient, { type ClientOptions, type Middleware } from "openapi-fetch";
+import { requireLanToken } from "../lan/authState.ts";
 import type { paths } from "./schema.ts";
 
 const WRITE_METHODS: ReadonlySet<string> = new Set(["POST", "PUT", "DELETE"]);
@@ -31,12 +32,24 @@ export const jsonWriteHeadersMiddleware: Middleware = {
   },
 };
 
+const lanAuthenticationMiddleware: Middleware = {
+  onResponse({ schemaPath, response }) {
+    if (
+      response.status === 401 &&
+      schemaPath.startsWith("/api/") &&
+      schemaPath !== "/api/session"
+    ) {
+      requireLanToken();
+    }
+  },
+};
+
 export function createApiClient(options?: ClientOptions) {
   const client = createClient<paths>({
     baseUrl: "",
     ...options,
   });
-  client.use(jsonWriteHeadersMiddleware);
+  client.use(jsonWriteHeadersMiddleware, lanAuthenticationMiddleware);
   return client;
 }
 

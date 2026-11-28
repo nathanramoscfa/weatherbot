@@ -77,6 +77,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `docs/RELEASING.md`, `docs/release-readiness-2.0.0.md`, and a Releasing
     section in `CONTRIBUTING.md`.
 
+- Add optional LAN mode for a phone on the home network (Phase 9 Step 3).
+  The second listener requires a token or signed browser session for the API,
+  limits failed sign-ins and LAN traffic, and reports its status in the
+  dashboard and `doctor`. LAN mode is off by default and
+  [documented as not yet supported](docs/LAN.md) pending the phone rehearsal.
+
 ### Phase 8 — UI/UX redesign and visual dogfooding
 - Add five demonstration scenarios that put every level on screen while the
   real tropics are quiet (Phase 8 Step 1):

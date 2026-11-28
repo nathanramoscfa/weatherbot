@@ -16,6 +16,7 @@ from starlette.responses import JSONResponse
 from weatherbot import __version__
 from weatherbot.services.config import AppPaths, SettingOrigin, Settings
 from weatherbot.services.events import BrowserChannel, EventHub
+from weatherbot.services.lan import LanAuth
 from weatherbot.services.locations import SearchCache
 from weatherbot.services.monitor import CycleResult, CycleTrigger
 from weatherbot.services.network import Network
@@ -43,6 +44,7 @@ from weatherbot.web.routes.notifications import router as notifications_router
 from weatherbot.web.routes.outlook import router as outlook_router
 from weatherbot.web.routes.replay import router as replay_router
 from weatherbot.web.routes.report import router as report_router
+from weatherbot.web.routes.session import router as session_router
 from weatherbot.web.routes.settings import router as settings_router
 from weatherbot.web.routes.storms import router as storms_router
 from weatherbot.web.routes.timeline import router as timeline_router
@@ -96,6 +98,7 @@ class WebState:
     environ: Mapping[str, str] | None = None
     windows: bool = ON_WINDOWS
     toast_registered: bool | None = None
+    lan_problems: tuple[str, ...] = ()
     _actions: _ActionState = field(default_factory=_ActionState, repr=False, compare=False)
 
     def __post_init__(self) -> None:
@@ -293,8 +296,10 @@ def _sanitize_validation_errors(errors: Sequence[object]) -> list[dict[str, obje
     return cleaned
 
 
-def create_app(state: WebState) -> FastAPI:
-    """Create the local-only FastAPI application with its guards, routes, and static bundle."""
+def create_app(
+    state: WebState, *, lan: LanAuth | None = None, document_lan: bool = False
+) -> FastAPI:
+    """Create the FastAPI application with its guards, routes, and static bundle."""
     app = FastAPI(
         title="Weatherbot",
         version=__version__,
@@ -305,6 +310,9 @@ def create_app(state: WebState) -> FastAPI:
     bundle = load_static_bundle(state.static_dir)
     app.state.web = state
     app.state.static_bundle = bundle
+    app.state.lan = lan
+    app.state.lan_listening = False
+    app.state.lan_bind_problem = None
 
     @app.exception_handler(RequestValidationError)
     async def handle_request_validation_error(
@@ -324,7 +332,9 @@ def create_app(state: WebState) -> FastAPI:
             content={"detail": _sanitize_validation_errors(exc.errors())},
         )
 
-    install_guards(app)
+    install_guards(app, lan=lan, web=state.settings.web)
+    if lan is not None or document_lan:
+        app.include_router(session_router)
     app.include_router(health_router)
     app.include_router(locations_router)
     app.include_router(assessments_router)

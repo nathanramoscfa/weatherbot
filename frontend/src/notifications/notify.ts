@@ -7,6 +7,12 @@ export type BrowserNotificationPermission =
   | NotificationPermission
   | "unsupported";
 
+export function browserNotificationUnavailableMessage(): string | null {
+  return typeof window !== "undefined" && window.isSecureContext === false
+    ? "Browser notifications are unavailable on this connection. Use ntfy for phone notifications."
+    : null;
+}
+
 export function readBrowserNotificationsEnabled(): boolean {
   try {
     const raw = window.localStorage.getItem(BROWSER_NOTIFICATIONS_STORAGE_KEY);
@@ -28,14 +34,14 @@ export function writeBrowserNotificationsEnabled(enabled: boolean): void {
 }
 
 export function getBrowserNotificationPermission(): BrowserNotificationPermission {
-  if (typeof Notification === "undefined") {
+  if (browserNotificationUnavailableMessage() || typeof Notification === "undefined") {
     return "unsupported";
   }
   return Notification.permission;
 }
 
 export async function requestBrowserNotificationPermission(): Promise<BrowserNotificationPermission> {
-  if (typeof Notification === "undefined") {
+  if (browserNotificationUnavailableMessage() || typeof Notification === "undefined") {
     return "unsupported";
   }
   if (Notification.permission === "granted") {
@@ -56,6 +62,7 @@ export function deliverBrowserNotification(event: StreamEvent): boolean {
     return false;
   }
   if (
+    browserNotificationUnavailableMessage() ||
     typeof Notification === "undefined" ||
     Notification.permission !== "granted"
   ) {

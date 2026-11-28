@@ -49,6 +49,8 @@ vulnerabilities:
   decide; the model only narrates.
 - **A non-loopback bind without the LAN token**: the web app listening on
   anything other than 127.0.0.1 without the LAN setting and its token.
+- **An unauthenticated LAN API response** from an endpoint that requires a
+  bearer token or a valid session cookie.
 
 ## Out of scope
 

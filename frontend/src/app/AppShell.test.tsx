@@ -4,6 +4,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createApiClient } from "../api/client.ts";
 import { queryKeys } from "../api/keys.ts";
 import type { components } from "../api/schema.ts";
 import { createAppQueryClient, initCspNonce } from "../main.tsx";
@@ -203,6 +204,7 @@ function buildHealthResponse(
       index_sha256: "abcdef012345",
     },
     corpus: false,
+    lan: { enabled: false, address: null, listening: false, problems: [] },
     ai: {
       state: "off",
       reason: "disabled",
@@ -225,6 +227,24 @@ describe("AppShell and routes", () => {
 
   afterEach(() => {
     vi.stubGlobal("EventSource", originalEventSource);
+  });
+
+  it("shows the LAN listener address in the shell header", async () => {
+    const queryClient = createAppQueryClient();
+    seedFixtureCache(queryClient);
+    const address = [192, 0, 2, 20].join(".");
+    const health = buildHealthResponse({
+      lan: { enabled: true, address, listening: true, problems: [] },
+    });
+    const router = createAppMemoryRouter(["/"], {
+      fetchHealth: () => Promise.resolve(health),
+    });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText(`LAN mode (${address})`)).toBeInTheDocument();
   });
 
   it("renders the eight routes, keyboard navigation, threat level text+number badges, and footer notice", async () => {
@@ -462,4 +482,26 @@ describe("AppShell and routes", () => {
       meta.remove();
     }
   });
+});
+
+it("shows the token prompt when a guarded API responds with 401", async () => {
+  const queryClient = createAppQueryClient();
+  seedFixtureCache(queryClient);
+  const client = createApiClient({
+    baseUrl: window.location.origin,
+    fetch: () => Promise.resolve(new Response(null, { status: 401 })),
+  });
+  const router = createAppMemoryRouter(["/"], {
+    fetchHealth: async () => {
+      await client.GET("/api/health");
+      throw new Error("LAN credentials required");
+    },
+  });
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+  expect(await screen.findByLabelText("LAN token")).toHaveAttribute("type", "password");
+  expect(screen.queryByRole("heading", { name: "Dashboard" })).not.toBeInTheDocument();
 });

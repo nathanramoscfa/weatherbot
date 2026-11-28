@@ -2,6 +2,8 @@
 """Shared fixtures and guards for the whole test suite."""
 
 import os
+import secrets
+from ipaddress import IPv4Network
 from pathlib import Path
 from typing import Final
 
@@ -22,6 +24,18 @@ TOOL_VARIABLES: Final = frozenset({"WEATHERBOT_DENYLIST", "WEATHERBOT_CORPUS_CAC
 HYPOTHESIS_PROFILE: Final = "weatherbot"
 settings.register_profile(HYPOTHESIS_PROFILE, derandomize=True, database=None, deadline=None)
 settings.load_profile(HYPOTHESIS_PROFILE)
+
+
+@pytest.fixture
+def lan_address() -> str:
+    """Use a documentation address for the simulated LAN listener."""
+    return str(IPv4Network("192.0.2.0/24")[20])
+
+
+@pytest.fixture
+def lan_credential() -> str:
+    """Generate a fresh token so fixtures and source carry no credential."""
+    return secrets.token_urlsafe(24)
 
 
 @pytest.fixture(scope="session")

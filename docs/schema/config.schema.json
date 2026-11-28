@@ -55,6 +55,12 @@
             },
             {
               "type": "boolean"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           ],
           "title": "Value"

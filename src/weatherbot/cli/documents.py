@@ -827,7 +827,7 @@ class SettingEntry(_Document):
 
     table: str
     key: str
-    value: str | int | float | bool
+    value: str | int | float | bool | list[str]
     origin: Literal["default", "file", "environment"]
     variable: str = Field(description="The environment variable that overrides it.")
 

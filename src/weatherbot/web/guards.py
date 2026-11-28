@@ -6,13 +6,18 @@ Every custom guard is a pure ASGI middleware over ``(scope, receive, send)``. Ou
 carries the full security header set and ``Cache-Control: no-store`` on ``/api/`` paths.
 """
 
-from typing import Final
+from ipaddress import IPv4Address, IPv6Address, ip_address
+from typing import Final, cast
 
 from fastapi import FastAPI
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from starlette.responses import JSONResponse
+from starlette.requests import Request
+from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from weatherbot.services.config import WebSettings
+from weatherbot.services.lan import LAN_CONNECTION_LIMIT, SESSION_COOKIE, LanAuth
 
 ALLOWED_HOSTS: Final[tuple[str, ...]] = ("127.0.0.1", "localhost", "[::1]")
 WRITE_METHODS: Final[frozenset[str]] = frozenset({"POST", "PUT", "PATCH", "DELETE"})
@@ -39,6 +44,7 @@ FIXED_SECURITY_HEADERS: Final[tuple[tuple[str, str], ...]] = (
     ("Permissions-Policy", "geolocation=(), camera=(), microphone=()"),
 )
 NO_STORE: Final = "no-store"
+SESSION_PATH: Final = "/api/session"
 
 
 def csp_header(nonce: str | None = None) -> str:
@@ -152,7 +158,140 @@ class FetchMetadataAndWriteGuard:
         await self.app(scope, receive, send)
 
 
-def install_guards(app: FastAPI) -> None:
+def _socket_ip(value: object) -> IPv4Address | IPv6Address | None:
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    host = cast("tuple[object, ...] | list[object]", value)[0]
+    if not isinstance(host, str):
+        return None
+    try:
+        address = ip_address(host)
+    except ValueError:
+        return None
+    if isinstance(address, IPv6Address) and address.ipv4_mapped is not None:
+        return address.ipv4_mapped
+    return address
+
+
+def is_loopback_socket(value: object) -> bool:
+    """Check whether an actual socket endpoint is loopback."""
+    address = _socket_ip(value)
+    return address is not None and address.is_loopback
+
+
+def lan_peer(scope: Scope) -> str:
+    """Identify the peer by its actual socket address, or a shared unknown bucket."""
+    return str(_socket_ip(scope.get("client")) or "unknown")
+
+
+def retry_response(seconds: int) -> JSONResponse:
+    """Return a rate-limit response with a whole-second wait."""
+    return JSONResponse(
+        {"detail": "Too many LAN requests"}, status_code=429, headers={"Retry-After": str(seconds)}
+    )
+
+
+def clear_session(response: Response) -> None:
+    """Expire the browser's LAN session."""
+    response.delete_cookie(SESSION_COOKIE, httponly=True, samesite="strict")
+
+
+def unauthorized(*, stale_cookie: bool = False) -> JSONResponse:
+    """Challenge for LAN credentials without reflecting any input."""
+    response = JSONResponse(
+        {"detail": "A valid LAN token or session is required"},
+        status_code=401,
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    if stale_cookie:
+        clear_session(response)
+    return response
+
+
+class ListenerHostGuard:
+    """Apply the host allowlist belonging to the listener that received the request."""
+
+    def __init__(self, app: ASGIApp, *, web: WebSettings) -> None:
+        """Keep the loopback rules and construct the configured LAN allowlist."""
+        hosts = [
+            f"[{host}]" if ":" in host else host
+            for host in (web.lan_address, *web.lan_hosts)
+            if host and host != "localhost" and not is_loopback_socket((host, 0))
+        ]
+        self._loopback = TrustedHostMiddleware(app, allowed_hosts=ALLOWED_HOSTS)
+        self._lan = TrustedHostMiddleware(app, allowed_hosts=hosts, www_redirect=False)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Select the host guard from the local socket address."""
+        guard = self._loopback if is_loopback_socket(scope.get("server")) else self._lan
+        await guard(scope, receive, send)
+
+
+class LanAuthGuard:
+    """Authenticate and limit LAN requests while leaving loopback traffic untouched."""
+
+    def __init__(self, app: ASGIApp, *, lan: LanAuth) -> None:
+        """Share the verifier and hold the budget for active requests, including streams."""
+        self._app = app
+        self._lan = lan
+        self._active = 0
+
+    def _authorize(self, scope: Scope, peer: str) -> JSONResponse | None:
+        request = Request(scope)
+        cookie = request.cookies.get(SESSION_COOKIE)
+        scheme, _, token = request.headers.get("authorization", "").partition(" ")
+        if scheme.lower() == "bearer":
+            if wait := self._lan.failures.retry_after(peer):
+                return retry_response(wait)
+            if self._lan.matches(token):
+                return None
+            if wait := self._lan.failures.record(peer):
+                return retry_response(wait)
+        if cookie is None or not self._lan.sessions.verify(cookie):
+            return unauthorized(stale_cookie=cookie is not None)
+        if scope["method"] in WRITE_METHODS and (
+            request.headers.get("sec-fetch-site", "").strip().lower() != "same-origin"
+        ):
+            return JSONResponse(
+                {"detail": "A LAN session write must be same-origin"}, status_code=403
+            )
+        return None
+
+    async def _serve_lan(self, scope: Scope, receive: Receive, send: Send) -> None:
+        peer = lan_peer(scope)
+        path = str(scope.get("path", ""))
+        creates_session = path == SESSION_PATH and scope["method"] == "POST"
+        if _is_api_path(path) and not creates_session:
+            refusal = self._authorize(scope, peer)
+            if refusal is not None:
+                await refusal(scope, receive, send)
+                return
+        if wait := self._lan.rate.take(peer):
+            await retry_response(wait)(scope, receive, send)
+            return
+        await self._app(scope, receive, send)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Require credentials unless both ends of the socket are loopback."""
+        if scope["type"] != "http" or (
+            is_loopback_socket(scope.get("client")) and is_loopback_socket(scope.get("server"))
+        ):
+            await self._app(scope, receive, send)
+            return
+        if self._active >= LAN_CONNECTION_LIMIT:
+            response = JSONResponse({"detail": "Too many active LAN connections"}, status_code=503)
+            await response(scope, receive, send)
+            return
+        self._active += 1
+        try:
+            await self._serve_lan(scope, receive, send)
+        finally:
+            self._active -= 1
+
+
+def install_guards(
+    app: FastAPI, *, lan: LanAuth | None = None, web: WebSettings | None = None
+) -> None:
     """Mount the write/fetch-metadata guard, ``TrustedHostMiddleware``, and security headers.
 
     Starlette's ``add_middleware`` wraps in reverse order of registration, so registering
@@ -160,5 +299,9 @@ def install_guards(app: FastAPI) -> None:
     ``TrustedHostMiddleware``.
     """
     app.add_middleware(FetchMetadataAndWriteGuard)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(ALLOWED_HOSTS))
+    if lan is None or web is None:
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(ALLOWED_HOSTS))
+    else:
+        app.add_middleware(LanAuthGuard, lan=lan)
+        app.add_middleware(ListenerHostGuard, web=web)
     app.add_middleware(SecurityHeadersMiddleware)

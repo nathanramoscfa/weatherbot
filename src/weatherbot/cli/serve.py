@@ -43,6 +43,7 @@ from weatherbot.services.events import (
     EventHub,
     StalenessTimer,
 )
+from weatherbot.services.lan import LanAuth, lan_problems, lan_token
 from weatherbot.services.locks import ProcessLock
 from weatherbot.services.logs import configure_logging
 from weatherbot.services.monitor import CycleResult, CycleRunner
@@ -154,6 +155,29 @@ def _make_serve_network(context: Context) -> Network:
     return Network(timeout_seconds=timeout_s, make_fetcher=rt.make_fetcher)
 
 
+def _warn_lan_start(address: str, port: int) -> None:
+    host = f"[{address}]" if ":" in address else address
+    warning = (
+        f"LAN mode requested at http://{host}:{port} over unencrypted HTTP. "
+        "Anyone on the network holding the token can read locations, change settings, "
+        "spend the AI allowance, and prune history. Use LAN mode only on a trusted home "
+        "network. To turn it off, set [web] lan = false and unset WEATHERBOT_WEB_LAN "
+        "if it is set, then restart serve."
+    )
+    typer.echo(warning, err=True)
+    LOGGER.warning("%s", warning)
+
+
+def _configure_lan(context: Context) -> tuple[LanAuth | None, tuple[str, ...]]:
+    web = context.settings.web
+    environ = context.runtime.environ
+    problems = lan_problems(web, environ)
+    for problem in problems:
+        LOGGER.error("LAN listener disabled: %s", problem)
+    auth = LanAuth(lan_token(environ)) if web.lan and not problems else None
+    return auth, problems
+
+
 async def _loop(  # noqa: PLR0913 - runner loop state and optional web/corpus options
     context: Context,
     database: Database,
@@ -193,6 +217,7 @@ async def _loop(  # noqa: PLR0913 - runner loop state and optional web/corpus op
 
     rt = context.runtime
     settings = context.settings
+    lan, problems = _configure_lan(context)
     started_at = rt.now()
     recent_cycles = await asyncio.to_thread(CycleRepository(database.engine).recent, 10)
     initial_cycle_id = next((c.id for c in recent_cycles if c.completed_at is not None), None)
@@ -230,7 +255,7 @@ async def _loop(  # noqa: PLR0913 - runner loop state and optional web/corpus op
         database=database,
         paths=paths,
         settings=settings,
-        setting_origins=setting_origins(paths, rt.environ),
+        setting_origins=setting_origins(paths, rt.environ, settings=settings),
         clock=rt.now,
         started_at=started_at,
         corpus=corpus,
@@ -242,11 +267,13 @@ async def _loop(  # noqa: PLR0913 - runner loop state and optional web/corpus op
         environ=rt.environ,
         windows=rt.windows,
         toast_registered=bool(rt.identity().registered()),
+        lan_problems=problems,
     )
     web_server = WebServer(
-        create_app(state),
+        create_app(state, lan=lan),
         host=settings.web.host,
         port=settings.web.port,
+        lan_address=settings.web.lan_address if lan is not None else None,
         before_stop=(hub.close,),
     )
     web_task = asyncio.create_task(web_server.serve(stop))
@@ -255,6 +282,10 @@ async def _loop(  # noqa: PLR0913 - runner loop state and optional web/corpus op
     try:
         await asyncio.wait({web_task, started_task}, return_when=asyncio.FIRST_COMPLETED)
         if web_server.started.is_set():
+            if lan is not None:
+                _warn_lan_start(
+                    settings.web.lan_address, web_server.bound_port or settings.web.port
+                )
             address = web_server.address
             LOGGER.info("dashboard at %s", address)
             if open_browser:

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StreamEvent } from "../events/useEventStream";
 import {
   BROWSER_NOTIFICATIONS_STORAGE_KEY,
+  browserNotificationUnavailableMessage,
   deliverBrowserNotification,
   getBrowserNotificationPermission,
   readBrowserNotificationsEnabled,
@@ -91,6 +92,19 @@ describe("notify", () => {
     vi.unstubAllGlobals();
     window.localStorage.clear();
     setVisibility("visible");
+  });
+
+  it("directs an insecure browser to ntfy and leaves notification APIs alone", async () => {
+    vi.stubGlobal("isSecureContext", false);
+    mockPermission = "granted";
+    setVisibility("hidden");
+    writeBrowserNotificationsEnabled(true);
+    expect(browserNotificationUnavailableMessage()).toMatch(/use ntfy/i);
+    expect(getBrowserNotificationPermission()).toBe("unsupported");
+    expect(await requestBrowserNotificationPermission()).toBe("unsupported");
+    expect(requestPermissionSpy).not.toHaveBeenCalled();
+    expect(deliverBrowserNotification(SAMPLE_NOTIFICATION_EVENT)).toBe(false);
+    expect(recorded).toHaveLength(0);
   });
 
   it("reads and writes the browser notification switch in localStorage", () => {
