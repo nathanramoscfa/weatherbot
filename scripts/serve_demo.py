@@ -114,6 +114,7 @@ from synthetic_surge import (  # noqa: E402
 from weatherbot.cli.runtime import EXIT_OK, Context  # noqa: E402
 from weatherbot.cli.serve import _loop  # noqa: E402  # pyright: ignore[reportPrivateUsage]
 from weatherbot.services.config import AppPaths, Settings, load_settings  # noqa: E402
+from weatherbot.services.lan import TOKEN_VARIABLE  # noqa: E402
 from weatherbot.services.monitor import MonitorService  # noqa: E402
 from weatherbot.services.notifications import LogChannel  # noqa: E402
 from weatherbot.services.persistence.database import open_database  # noqa: E402
@@ -449,6 +450,10 @@ def _configure_demo_environ(root: Path, args: argparse.Namespace) -> None:
     os.environ["WEATHERBOT_DATA_DIR"] = str(root / "data")
     os.environ["WEATHERBOT_CONFIG_DIR"] = str(root / "config")
     os.environ["WEATHERBOT_WEB_PORT"] = str(int(args.port))
+    # The browser demo always listens on loopback, even from a LAN-enabled shell.
+    os.environ["WEATHERBOT_WEB_LAN"] = "false"
+    for variable in ("WEATHERBOT_WEB_LAN_ADDRESS", "WEATHERBOT_WEB_LAN_HOSTS", TOKEN_VARIABLE):
+        os.environ.pop(variable, None)
     os.environ["WEATHERBOT_NOTIFICATIONS_TOAST"] = "false"
     os.environ["WEATHERBOT_AI_ENABLED"] = "true" if args.ai_replay else "false"
     if args.ai_cap_usd is not None:
