@@ -3581,9 +3581,9 @@ material.
 
 ---
 
-## Step 5 — The release candidate
+## Step 5 — The release candidate ✅
 
-**Status:** Not started
+**Status:** Complete — PR #136 (2026-11-29)
 
 > **Goal:** Run the whole release path once where a mistake costs nothing
 > (Decision 6). `scripts/set_version.py 2.0.0rc1` sets the version, the README's
@@ -3625,13 +3625,16 @@ Settings — ladder (`roadmodel ladder --category agentic --complexity medium`):
 |               | Price    | $2.20/1M            | $6.39/1M            | $6.13/1M           |
 | **Backup**    | Model    | **Gemini 4 Carbon** | **GPT-6.2 Sol**     | **GPT-6.2 Astra**  |
 |               | Platform | Antigravity         | Codex               | Codex              |
-|               | Level    | Low                 | Medium              | High               |
-|               | AA       | ≈46.2               | ≈49.8               | ≈53.2              |
-|               | Price    | $2.34/1M            | $2.36/1M            | $9.39/1M           |
+|               | Level    | Low                 | Medium              | XHigh              |
+|               | AA       | ≈46.2               | ≈49.8               | ≈54.7              |
+|               | Price    | $2.34/1M            | $2.36/1M            | $11.45/1M          |
 
 Ranked for agentic, medium complexity. Price: list $ per 1M tokens (3 in : 1
 out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
+
+> Ran 2026-11-29: Quality Backup — GPT-6.2 Astra · XHigh.
+> Settings updated 2026-11-29: was GPT-6.2 Astra · High. The Codex session used XHigh.
 
 **Conversation:** New
 
@@ -4423,7 +4426,8 @@ the established procedure.
       supported; each fix) under the one `## [Unreleased]`; `docs/LAN.md`'s
       status line "Supported — rehearsed on <date>" and its sections checked
       against what the gate showed; the record's LAN-gate rows and Step 5's
-      rc1 evidence. Merge when green.
+      rc1 evidence. Update the README's TestPyPI links and wheel-install
+      example to rc2. Merge when green.
     </requirement>
 
     <requirement>
@@ -4885,7 +4889,8 @@ scripted release checks.
       later, the migration note, LAN mode, the corpus archive, and that the
       candidates' entries below are part of the release), keeping one `##
       [Unreleased]`; the README's `## Status` saying 2.0.0 is released (and no
-      longer that no version 2 package is released); the project roadmap's
+      longer that no version 2 package is released); replace the candidate
+      wheel instructions in `## Install` with the PyPI install commands; the project roadmap's
       Rollback table with the measured times; the record linked from the PR
       body. Merge when green.
     </requirement>
@@ -5813,7 +5818,7 @@ workflow above maps directly to the corresponding row below.
 | 2    | Release pipeline               | Opus 5.5       | Complete — PR #131 |
 | 3    | LAN mode                       | Opus 5.5       | Complete — PR #132 |
 | 4    | Documentation                  | Opus 5.5       | Complete — PR #134 |
-| 5    | Release candidate (TestPyPI)   | Gemini 4 Carbon   | Not started        |
+| 5    | Release candidate (TestPyPI)   | Gemini 4 Carbon   | Complete — PR #136 |
 | 6    | LAN gate, yank and patch       | Opus 5.5       | Not started        |
 | 7    | 2.0.0 on PyPI                  | Opus 5.5       | Not started        |
 | 8    | QA + verify_phase09.py         | Gemini 4 Carbon   | Not started        |
