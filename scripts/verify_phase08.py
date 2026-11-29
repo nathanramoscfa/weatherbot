@@ -1045,8 +1045,11 @@ def check_53_roadmap_release_table_lists_v2_phase_8_tag() -> bool:
 
 
 def check_54_readme_dashboard_section_names_phase_08_surfaces() -> bool:
-    """Check 54: README.md ### The dashboard names switcher, map panels, workbench, and tabs."""
-    dashboard = markdown_section(read("README.md"), "### The dashboard")
+    """Check 54: the Phase 8 README dashboard names the switcher, panels, workbench, and tabs.
+
+    Phase 9 Step 4 rewrote the live section for installed readers.
+    """
+    dashboard = markdown_section(tagged("README.md", tag=PHASE_8_TAG), "### The dashboard")
     return all(
         tok in dashboard
         for tok in ("LocationSwitcher", "MapPanels", "replay workbench", "Settings tabs")

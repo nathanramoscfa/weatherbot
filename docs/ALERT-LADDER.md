@@ -9,6 +9,10 @@ the web app, and briefing prompts.
 Follow local emergency management and official evacuation orders. Read the full
 [disclaimer](../DISCLAIMER.md).
 
+Run `weatherbot status` for the assessment and its evidence, or open **Why
+this level** under a dashboard location. The [user guide](GUIDE.md) shows
+how to watch a place and read its assessment.
+
 ## How a level is decided
 
 `assess(snapshot, location, thresholds)` uses the snapshot's completion instant

@@ -19,6 +19,7 @@ declare module "node:fs" {
     data: string,
     encoding?: "utf8",
   ): void;
+  export function writeFileSync(path: string, data: Uint8Array): void;
   export function mkdirSync(
     path: string,
     options?: { recursive?: boolean },

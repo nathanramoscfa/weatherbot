@@ -356,8 +356,9 @@ them.
     dashboard, the map, replay, the Storms page, and Settings — from the
     scenario servers at 1280×800 in light, plus the dashboard in dark, into
     `docs/images/` as PNG files of at most 300 KB each and 2 MB in all. They
-    show only the two public landmarks and Hurricane Demo, and every caption
-    says the storm is a demonstration.
+    use the two public landmarks. The live views use Hurricane Demo, and the
+    Replay view demonstrates the released corpus with a recorded advisory.
+    Every caption identifies the demonstration.
 13. *The readiness record is evidence, signed by the operator, and the pull
     request that tags the release links it.* `docs/release-readiness-2.0.0.md`
     starts in Step 2 with every item open, and each later step fills its own
@@ -3289,9 +3290,10 @@ material.
     2001:db8::/32), or an obvious placeholder (`<your token>`), never a real
     token, topic, key, the operator's place, or the operator's LAN address.
     The screenshots come from the scenario servers in temporary data
-    directories, never from the operator's service, and show only the two
-    landmarks and Hurricane Demo; each is checked by eye and passes
-    `check_personal_data.py` before it is committed. The guides tell readers
+    directories, never from the operator's service. They show only the two
+    watched landmarks and the storm for the demonstration or historical replay.
+    Each is checked by eye and passes `check_personal_data.py` before it is
+    committed. The guides tell readers
     how to keep secrets out of shell history and out of bug reports.
   </security>
 
@@ -3383,8 +3385,10 @@ material.
 
     <requirement>
       `README.md`, in this order: the title and a two-sentence description;
-      one screenshot (the landfall dashboard) with a caption saying Hurricane
-      Demo is demonstration data; what Weatherbot does and what it never does
+      one screenshot (the landfall dashboard) with a caption identifying
+      simulated data. Name Hurricane Demo in the GitHub guide, since the
+      packaged README must pass the distribution's synthetic-marker gate;
+      what Weatherbot does and what it never does
       (official products decide, Claude narrates, nothing personal leaves
       except what the guides name); `## Status`; `## Install` (`uv tool
       install weatherbot`, which fetches Python 3.13 or later when the machine
@@ -3557,9 +3561,10 @@ material.
   Markdown file outside `planning/` resolves to a tracked file (test).
 - Six screenshots are tracked under `docs/images/`, each a PNG of at most 300 KB
   and all at most 2 MB, captured by `npm --prefix frontend run docs:screenshots`
-  from the scenario servers, showing only the public landmarks and Hurricane
-  Demo, each captioned as demonstration data; no image is tracked under
-  `frontend/` (Phase 8's check 49) and `playwright.config.ts` is unchanged.
+  from the scenario servers, with the two watched landmarks, Hurricane Demo in
+  the live views, and a recorded storm in Replay. Each is captioned as a
+  demonstration. No additional image is tracked under `frontend/` (Phase 8's
+  check 49), and `playwright.config.ts` is unchanged.
 - Phase 8's check 54 reads `### The dashboard` at `v2.0.0-phase-8`, with tests
   added; `verify_phase01.py` to `verify_phase08.py` `--fast` all exit 0;
   `scripts/export_ladder.py --check` passes.

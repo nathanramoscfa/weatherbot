@@ -365,6 +365,37 @@ def test_the_live_changelog_phase_08_heading_still_decides_check_52(
     assert failed == ["52"]
 
 
+def test_rewriting_the_live_dashboard_does_not_move_check_54(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = verification.read
+
+    def edited(path: str, root: Path = verification.REPO_ROOT) -> str:
+        if path == "README.md":
+            return "### The dashboard\n\nPick a place to see its assessment."
+        return original(path, root)
+
+    monkeypatch.setattr(verification, "read", edited)
+    assert verification.check_54_readme_dashboard_section_names_phase_08_surfaces()
+
+
+def test_check_54_fails_when_the_tagged_dashboard_heading_is_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = verification.tagged
+
+    def edited(
+        relative: str, root: Path = verification.REPO_ROOT, *, tag: str = verification.PHASE_7_TAG
+    ) -> str:
+        text = original(relative, root, tag=tag)
+        if relative == "README.md" and tag == verification.PHASE_8_TAG:
+            return text.replace("### The dashboard", "### Dashboard draft")
+        return text
+
+    monkeypatch.setattr(verification, "tagged", edited)
+    assert not verification.check_54_readme_dashboard_section_names_phase_08_surfaces()
+
+
 @pytest.mark.parametrize(
     ("head", "ancestor", "expected"),
     [

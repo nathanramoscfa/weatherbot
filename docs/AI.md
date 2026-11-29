@@ -9,7 +9,9 @@ briefing, the change summary, the chat with its tools, and the outlook
 narration, with the validators that guard them, the eval set, how to give
 Weatherbot a credential, the `[ai]` settings, the spend ledger with its daily
 cap and the measured cost, and the loopback API the dashboard reads them
-through. Phase 6 adds the products step by step; this page grows with them.
+through. Use `weatherbot brief` or `weatherbot ask` from your installed command
+line, or open `weatherbot serve` for the dashboard. The [user guide](GUIDE.md)
+covers installation.
 
 ## What the AI does, and what it never does
 
@@ -20,7 +22,7 @@ AI layer:
 - never decides, stores, or changes a level, a storm, an alert, a location, a
   setting, or a notification. It opens the database through a SQLite authorizer
   that refuses every write except to its own two tables (`ai_calls`, the ledger,
-  and `ai_outputs`, which holds the products Phase 6 adds), and every schema
+  and `ai_outputs`, which holds the AI products), and every schema
   change;
 - never fetches a URL for the model and never searches the web;
 - treats everything the model writes as data: validated before it is shown,
@@ -353,7 +355,8 @@ is let through, and a success clears the hold.
 Each model must be one the price table holds (`claude-sonnet-5-5`,
 `claude-haiku-5-5`, or `claude-opus-5-5`), because the cap cannot price another;
 a configuration error names the key and the allowed models, never the value.
-`weatherbot config show` lists the table with each key's origin.
+`weatherbot config show` lists the table with each key's origin. See the
+[configuration reference](CONFIGURATION.md) for the full set of overrides.
 
 ## The ledger and the daily cap
 
@@ -673,7 +676,8 @@ Both stay under half a percent of a core.
 Set `enabled = false` under `[ai]` in `weatherbot.toml`, or set
 `WEATHERBOT_AI_ENABLED=false`. No client is constructed, no request is sent,
 `/api/health` reads `off` (`disabled`), and `doctor` skips its `ai` check.
-Removing the credential has the same effect (`off`, `no_credential`).
+Restart the monitor to load the change. Removing the credential and restarting
+also turns AI off (`off`, `no_credential`).
 
 ## Runbook
 
