@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0rc1] - 2026-11-29
+
+Weatherbot 2.0 is a rewrite for monitoring hurricane threats at multiple
+places. Official NHC and NWS products determine each place's threat level.
+The CLI and local dashboard show the evidence, track changes, and let you
+replay past storms. This first release candidate is for testing on TestPyPI.
+
+Upgrading from 1.0.0 requires Python 3.13 or later. Use `weatherbot serve`
+for the dashboard and monitor, or `weatherbot check --once` for one cycle.
+Add your places again and move your preferences to `weatherbot.toml`.
+Optional AI briefings and chat now use Anthropic's Claude in place of OpenAI.
+The [migration guide](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/docs/MIGRATING.md)
+maps the old commands and explains how to move your settings.
+
 ### Phase 9 — Release 2.0
 - Rewrite the PyPI README and installed-user documentation. Add the generated
   configuration reference, always-on and migration guides, troubleshooting,
