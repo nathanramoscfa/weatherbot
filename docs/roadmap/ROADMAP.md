@@ -550,7 +550,7 @@ from required verification.
 
 ### Phase 3 — Threat engine ✅
 
-**Status:** Complete — 2026-10-20; PR #38; v2.0.0-phase-3; phase03-roadmap.md
+**Status:** Complete — 2026-10-21; PR #38; v2.0.0-phase-3; phase03-roadmap.md
 
 **Goal:** A pure, deterministic engine that turns a snapshot and a
 location into a level with evidence, verified by golden replays of four

@@ -1155,7 +1155,7 @@ concurrent steps.
 
 ## Step 1 — The test budget ✅
 
-**Status:** Complete — PR #90 (2026-11-03)
+**Status:** Complete — PR #90 (2026-11-04)
 
 > **Goal:** Buy the CI time every later step spends. `pytest-xdist` joins the
 > dev group, and the `test` job in `.github/workflows/ci.yml` runs the same `uv
@@ -5114,7 +5114,7 @@ hygiene.
 
 ## Step 8 — The report ✅
 
-**Status:** Complete — PR #100 (2026-11-05)
+**Status:** Complete — PR #100 (2026-11-06)
 
 > **Goal:** Give the operator something safe to hand to someone.
 > `src/weatherbot/services/report.py` builds `ReportData` from
@@ -6946,7 +6946,7 @@ workflow above maps directly to the corresponding row below.
 | 6    | Charts + history               | Gemini 4 Argon | Complete — PR #97  |
 | 7    | Replay scrubber                | Gemini 4 Argon | Complete — PR #98  |
 | 8    | Report export                  | Gemini 4 Argon | Complete — PR #100      |
-| 9    | Full smoke + idle + deploy     | Gemini 4 Argon | Complete — PR #101, 104 |
+| 9    | Full smoke + idle + deploy     | Gemini 4 Argon | Complete — PR #101, #104, #105 |
 | 10   | QA + verify_phase07.py         | GPT-6.1 Sol    | Complete — PR #106      |
 | V1   | Test budget (xdist)            | CI             | --                 |
 | V2   | Locations + place search       | CI             | --                 |

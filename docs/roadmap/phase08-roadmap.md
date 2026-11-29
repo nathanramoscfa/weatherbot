@@ -4251,7 +4251,7 @@ conversation is new, per phase-boundary hygiene.
 
 ## Step 7 — Sectioned settings and the secondary pages ✅
 
-**Status:** Complete — PR #118 (2026-11-16)
+**Status:** Complete — PR #118 (2026-11-17)
 
 > **Goal:** Finish the pages a reader visits second. `frontend/src/ui/Tabs.tsx`
 > implements the WAI-ARIA tabs pattern without Radix; `/settings` becomes five
