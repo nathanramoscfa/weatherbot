@@ -8,12 +8,13 @@ person or an AI coding agent makes it.
 
 ## Setup
 
-Weatherbot uses [uv](https://docs.astral.sh/uv/) and Python 3.13.
+Use [uv](https://docs.astral.sh/uv/) to install the checkout and its
+locked dependencies. For an installed copy, see the [user guide](docs/GUIDE.md).
 
 ```sh
 git clone https://github.com/nathanramoscfa/weatherbot.git
 cd weatherbot
-uv sync                      # creates .venv from uv.lock (and installs Python 3.13 if needed)
+uv sync                      # creates .venv from uv.lock
 uv run weatherbot --version  # prints the version
 ```
 
@@ -312,6 +313,7 @@ After you change one, regenerate the schemas and commit them with the change:
 ```sh
 uv run python scripts/export_schemas.py           # writes docs/schema/*.schema.json
 uv run python scripts/export_schemas.py --check   # exits 1 if a committed schema is stale
+uv run python scripts/export_config_reference.py --check  # has the same check mode
 ```
 
 `tests/cli/test_documents.py` fails while a committed schema differs from a
@@ -1132,6 +1134,12 @@ against `serve_demo.py` in headless Chromium:
   strictly under `0.5%` of one core.
 
 ### The demonstration scenarios
+
+After building the frontend and installing Playwright Chromium, run
+`npm --prefix frontend run docs:screenshots` to regenerate the six
+[guide screenshots](docs/GUIDE.md) from the loopback landfall demonstration
+server. Chromium loads the visible OpenStreetMap basemap tiles over the
+network for these captures. The default browser tests use offline tiles.
 
 The recordings hold one storm, Eastern Pacific Hurricane Simon, so the default
 demonstration shows level 1 for both landmarks (and level 5 for the Miami-Dade

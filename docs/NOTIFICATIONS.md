@@ -7,7 +7,9 @@ through four channels: the local SQLite log, Windows desktop toasts, the
 dashboard's browser notifications, and phone push notifications through `ntfy`.
 This page covers what each channel does, how to configure `ntfy`, what leaves
 the machine, per-location notification preferences, priorities, quiet hours,
-and the operational runbook.
+and the operational runbook. Run the examples with the installed `weatherbot`
+command. See the [user guide](GUIDE.md) for installation and the
+[always-on guide](ALWAYS-ON.md) for restarting the monitor.
 
 ## Channels
 
@@ -54,7 +56,8 @@ knows the topic can read or publish to it.
    sysdm.cpl,EditEnvironmentVariables`) and set `WEATHERBOT_NTFY_TOPIC` in your
    **User variables** (never on a command line where shell history stores it).
    If your server requires bearer authentication, also set
-   `WEATHERBOT_NTFY_TOKEN` there.
+   `WEATHERBOT_NTFY_TOKEN` there. On Linux, use your user service's private
+   environment configuration and restart the service after changing it.
 
 4. Enable the channel in `weatherbot.toml`:
 

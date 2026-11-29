@@ -8,6 +8,9 @@ home network. It adds a listener on one LAN address alongside the local
 dashboard. It uses unencrypted HTTP. Keep it off on shared networks, and
 avoid public access, router port forwarding, and public reverse proxies.
 
+See the [configuration reference](CONFIGURATION.md) for the LAN settings
+and the [always-on guide](ALWAYS-ON.md) for restarting the Windows task.
+
 ## Set up LAN mode on Windows
 
 1. Generate a token in your own terminal.

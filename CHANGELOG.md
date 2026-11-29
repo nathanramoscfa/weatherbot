@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Phase 9 — Release 2.0
+- Rewrite the PyPI README and installed-user documentation. Add the generated
+  configuration reference, always-on and migration guides, troubleshooting,
+  and six reproducible browser screenshots (Phase 9 Step 4).
 - Make what a clean install resolves the set CI tests, on every Python a clean
   install can pick (Phase 9 Step 1):
   - pywinrt 4: `winrt-runtime>=4.2.1,<5` and the four projections at

@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta, tzinfo
 from ipaddress import IPv6Address, ip_address
 from pathlib import Path
-from typing import Final, Literal, Self, cast
+from typing import Annotated, Final, Literal, Self, cast
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -238,7 +238,9 @@ class _Section(BaseModel):
 class LoggingSettings(_Section):
     """``[logging]``."""
 
-    level: LogLevel = "INFO"
+    level: LogLevel = Field(
+        default="INFO", description="Minimum severity printed or written to the log."
+    )
 
     @field_validator("level", mode="before")
     @classmethod
@@ -249,7 +251,12 @@ class LoggingSettings(_Section):
 class HttpSettings(_Section):
     """``[http]``."""
 
-    timeout_seconds: float = Field(default=30.0, gt=0, le=300)
+    timeout_seconds: float = Field(
+        default=30.0,
+        gt=0,
+        le=300,
+        description="Timeout in seconds for an official-source HTTP request.",
+    )
 
 
 _DEFAULT_THRESHOLDS: Final = Thresholds()
@@ -269,19 +276,35 @@ class EngineSettings(_Section):
     """
 
     coastal_reach_km: float = Field(
-        default=_DEFAULT_THRESHOLDS.coastal_reach_km, ge=0, le=COASTAL_REACH_MAX_KM
+        default=_DEFAULT_THRESHOLDS.coastal_reach_km,
+        ge=0,
+        le=COASTAL_REACH_MAX_KM,
+        description="Maximum distance in kilometres from a coastal watch or warning segment.",
     )
     segment_end_tolerance_km: float = Field(
         default=_DEFAULT_THRESHOLDS.segment_end_tolerance_km,
         ge=0,
         le=SEGMENT_END_TOLERANCE_MAX_KM,
+        description="Maximum distance in kilometres past a coastal segment endpoint.",
     )
     cone_horizon_h: int = Field(
-        default=_DEFAULT_THRESHOLDS.cone_horizon_h, ge=CONE_HORIZON_MIN_H, le=CONE_HORIZON_MAX_H
+        default=_DEFAULT_THRESHOLDS.cone_horizon_h,
+        ge=CONE_HORIZON_MIN_H,
+        le=CONE_HORIZON_MAX_H,
+        description="Forecast horizon in hours for testing whether the cone covers a place.",
     )
-    hurricane_wind_floor_pct: int = _DEFAULT_THRESHOLDS.hurricane_wind_floor_pct
-    tropical_storm_wind_floor_pct: int = _DEFAULT_THRESHOLDS.tropical_storm_wind_floor_pct
-    development_chance_floor_pct: int = _DEFAULT_THRESHOLDS.development_chance_floor_pct
+    hurricane_wind_floor_pct: int = Field(
+        default=_DEFAULT_THRESHOLDS.hurricane_wind_floor_pct,
+        description="Minimum hurricane-force wind probability band for the ladder rule.",
+    )
+    tropical_storm_wind_floor_pct: int = Field(
+        default=_DEFAULT_THRESHOLDS.tropical_storm_wind_floor_pct,
+        description="Minimum tropical-storm-force wind probability band for the ladder rule.",
+    )
+    development_chance_floor_pct: int = Field(
+        default=_DEFAULT_THRESHOLDS.development_chance_floor_pct,
+        description="Minimum development probability band for the nearby outlook rule.",
+    )
 
     @field_validator(
         "hurricane_wind_floor_pct",
@@ -311,19 +334,81 @@ class EngineSettings(_Section):
 class MonitorSettings(_Section):
     """``[monitor]``: how the monitor cycle and scheduler run."""
 
-    cycle_lock_wait_seconds: int = Field(default=120, ge=1, le=3600)
-    confirm_after_minutes: int = Field(default=5, ge=1, le=60)
-    window_offset_minutes: int = Field(default=15, ge=1, le=60)
-    window_jitter_seconds: int = Field(default=120, ge=1, le=600)
-    window_close_minutes: int = Field(default=60, ge=1, le=180)
-    roster_poll_minutes: int = Field(default=5, ge=1, le=60)
-    roster_interval_minutes: int = Field(default=15, ge=1, le=60)
-    roster_interval_relevant_minutes: int = Field(default=5, ge=1, le=60)
-    alert_interval_minutes: int = Field(default=5, ge=1, le=60)
-    retry_base_minutes: int = Field(default=5, ge=1, le=60)
-    retry_count: int = Field(default=3, ge=1, le=10)
-    degraded_after_failures: int = Field(default=3, ge=1, le=10)
-    heartbeat_minutes: int = Field(default=5, ge=1, le=60)
+    cycle_lock_wait_seconds: int = Field(
+        default=120,
+        ge=1,
+        le=3600,
+        description="Maximum wait in seconds for another monitor cycle to release its lock.",
+    )
+    confirm_after_minutes: int = Field(
+        default=5,
+        ge=1,
+        le=60,
+        description="Delay in minutes before checking a held decrease in threat level.",
+    )
+    window_offset_minutes: int = Field(
+        default=15,
+        ge=1,
+        le=60,
+        description="Delay in minutes after a scheduled NHC product time before its window opens.",
+    )
+    window_jitter_seconds: int = Field(
+        default=120,
+        ge=1,
+        le=600,
+        description="Maximum random delay in seconds when a product window opens.",
+    )
+    window_close_minutes: int = Field(
+        default=60,
+        ge=1,
+        le=180,
+        description="Minutes after the NHC product time when polling for that window ends.",
+    )
+    roster_poll_minutes: int = Field(
+        default=5,
+        ge=1,
+        le=60,
+        description="Interval in minutes between roster checks within a product window.",
+    )
+    roster_interval_minutes: int = Field(
+        default=15,
+        ge=1,
+        le=60,
+        description="Interval in minutes between routine checks of the active storm roster.",
+    )
+    roster_interval_relevant_minutes: int = Field(
+        default=5,
+        ge=1,
+        le=60,
+        description="Roster check interval in minutes when at least one place is above level 1.",
+    )
+    alert_interval_minutes: int = Field(
+        default=5,
+        ge=1,
+        le=60,
+        description="NWS alert check interval in minutes when a covered place is above level 1.",
+    )
+    retry_base_minutes: int = Field(
+        default=5,
+        ge=1,
+        le=60,
+        description="Initial retry delay in minutes after a required source fails.",
+    )
+    retry_count: int = Field(
+        default=3,
+        ge=1,
+        le=10,
+        description="Maximum number of retries after a required source fails.",
+    )
+    degraded_after_failures: int = Field(
+        default=3,
+        ge=1,
+        le=10,
+        description="Consecutive required-source failures before the degraded-data alarm.",
+    )
+    heartbeat_minutes: int = Field(
+        default=5, ge=1, le=60, description="Interval in minutes between runner heartbeats."
+    )
 
 
 LOOPBACK_HOSTS: Final[frozenset[str]] = frozenset({"127.0.0.1", "::1", "localhost"})
@@ -334,14 +419,32 @@ DEFAULT_NTFY_SERVER: Final = "https://ntfy.sh"
 class NotificationSettings(_Section):
     """``[notifications]``: cooldown, quiet hours, and whether toast, browser, and ntfy are on."""
 
-    cooldown_hours: int = Field(default=6, ge=0, le=48)
-    quiet_hours_start: str = ""
-    quiet_hours_end: str = Field(default="", validate_default=True)
-    quiet_hours_time_zone: str = "local"
-    toast: bool = True
-    browser: bool = True
-    ntfy: bool = False
-    ntfy_server: str = DEFAULT_NTFY_SERVER
+    cooldown_hours: int = Field(
+        default=6,
+        ge=0,
+        le=48,
+        description="Hours to hold repeat notifications at the same threat level.",
+    )
+    quiet_hours_start: str = Field(
+        default="",
+        description="Start in 24-hour local time. An empty string disables quiet hours.",
+    )
+    quiet_hours_end: str = Field(
+        default="",
+        validate_default=True,
+        description="End of quiet hours in 24-hour local time. Use 24:00 for midnight.",
+    )
+    quiet_hours_time_zone: str = Field(
+        default="local", description="Time zone used for quiet hours."
+    )
+    toast: bool = Field(default=True, description="Enable Windows desktop toasts.")
+    browser: bool = Field(
+        default=True, description="Enable browser notifications when the tab has permission."
+    )
+    ntfy: bool = Field(default=False, description="Enable the optional ntfy phone channel.")
+    ntfy_server: str = Field(
+        default=DEFAULT_NTFY_SERVER, description="Base URL of the ntfy service."
+    )
 
     @field_validator("ntfy_server")
     @classmethod
@@ -460,12 +563,28 @@ def _lan_host(value: str) -> str:
 class WebSettings(_Section):
     """``[web]``: the local web server, optional LAN listener, and replay corpus."""
 
-    host: str = "127.0.0.1"
-    port: int = Field(default=8765, ge=0, le=65535)
-    corpus: str = ""
-    lan: bool = False
-    lan_address: str = ""
-    lan_hosts: list[str] = Field(default_factory=list)
+    host: str = Field(default="127.0.0.1", description="Loopback host for the local dashboard.")
+    port: int = Field(
+        default=8765,
+        ge=0,
+        le=65535,
+        description="TCP port for the dashboard. Zero selects a free port.",
+    )
+    corpus: str = Field(
+        default="",
+        description="Directory containing a replay corpus. An empty string leaves replay off.",
+    )
+    lan: bool = Field(
+        default=False,
+        description="Enable a second, authenticated listener on a local network address.",
+    )
+    lan_address: str = Field(
+        default="", description="Address of the network adapter for the LAN listener."
+    )
+    lan_hosts: list[str] = Field(
+        default_factory=list,
+        description="Additional hostnames or addresses accepted by the LAN listener.",
+    )
     _lan_config_problems: tuple[str, ...] = PrivateAttr(default=())
 
     @property
@@ -570,12 +689,25 @@ class AiSettings(_Section):
     The credential is never here.
     """
 
-    enabled: bool = True
-    model: str = DEFAULT_MODEL
-    summary_model: str = DEFAULT_MODEL
-    daily_cap_usd: float = Field(default=1.0, ge=0, le=100)
-    change_summaries: bool = True
-    outlook_narration: bool = False
+    enabled: bool = Field(default=True, description="Enable the optional Claude features.")
+    model: str = Field(
+        default=DEFAULT_MODEL, description="Claude model for briefings, Ask, and outlook narration."
+    )
+    summary_model: str = Field(
+        default=DEFAULT_MODEL, description="Claude model for automatic change summaries."
+    )
+    daily_cap_usd: float = Field(
+        default=1.0,
+        ge=0,
+        le=100,
+        description="Daily Anthropic spending limit in US dollars before any one-day allowance.",
+    )
+    change_summaries: bool = Field(
+        default=True, description="Generate a Claude summary for each changed assessment."
+    )
+    outlook_narration: Annotated[
+        bool, Field(description="Allow Claude to narrate the official NHC outlook graphic.")
+    ] = False
 
     @field_validator("model")
     @classmethod
@@ -595,7 +727,9 @@ RETENTION_MAX_DAYS: Final = 3650
 class RetentionSettings(_Section):
     """``[retention]``: how many days of history to keep (``0`` keeps everything)."""
 
-    history_days: int = 0
+    history_days: int = Field(
+        default=0, description="Days of history to keep. Zero disables automatic pruning."
+    )
 
     @field_validator("history_days")
     @classmethod

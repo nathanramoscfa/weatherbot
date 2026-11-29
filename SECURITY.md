@@ -30,8 +30,9 @@ credited in the advisory unless you ask otherwise.
 
 | Version                                  | Supported                        |
 | ---------------------------------------- | -------------------------------- |
-| 2.x pre-releases on `main`               | Yes: fixes land on `main`        |
-| 1.0.0 (PyPI, the `v1.0.0` tag)           | No: retired, and never patched   |
+| 2.0.x                                    | Yes                              |
+| Pre-releases                             | No                               |
+| 1.0.0 (PyPI, the `v1.0.0` tag)           | No, retired                      |
 
 ## What counts as a vulnerability here
 

@@ -1,5 +1,9 @@
 # Data-source register
 
+This is the technical record of Weatherbot's external requests. For setup
+and interpreting assessments, start with the [user guide](GUIDE.md) and
+[alert ladder](ALERT-LADDER.md).
+
 **Verified:** 2026-10-12, live, between 21:36 and 22:09 UTC. Times are UTC
 unless a product's own local time is quoted.
 
