@@ -3026,21 +3026,21 @@ high`):
 
 |               |          | Cost                | Balanced            | Quality             |
 | ------------- | -------- | ------------------- | ------------------- | ------------------- |
-| **Pick**      | Model    | **Sonnet 5.5**      | **Opus 5.5**        | **Opus 5.5**        |
-|               | Platform | Claude Code         | Claude Code         | Claude Code         |
-|               | Level    | XHigh               | High                | XHigh               |
-|               | AA       | 51.9                | 53.6                | 56                  |
-|               | Price    | $3.72/1M            | $6.76/1M            | $8.29/1M            |
-| **Runner‑up** | Model    | **Gemini 4 Carbon** | **Gemini 4 Carbon** | **Gemini 4 Carbon** |
-|               | Platform | Gemini (web / app)  | Gemini (web / app)  | Gemini (web / app)  |
-|               | Level    | Low                 | Medium              | High                |
-|               | AA       | ≈46.2               | ≈50.8               | ≈53.6               |
-|               | Price    | ≈$3.00/1M           | ≈$3.50/1M           | ≈$4.00/1M           |
-| **Backup**    | Model    | **GPT-6.2 Sol**     | **GPT-6.2 Sol**     | **GPT-6.2 Sol**     |
-|               | Platform | Codex               | Codex               | Codex               |
+| **Pick**      | Model    | **Gemini 4 Carbon** | **GPT-6.2 Sol**     | **Opus 5.5**        |
+|               | Platform | Antigravity         | Codex               | Claude Code         |
+|               | Level    | Low                 | Medium              | XHigh               |
+|               | AA       | ≈46.2               | ≈49.8               | 56                  |
+|               | Price    | $2.34/1M            | $2.36/1M            | $8.29/1M            |
+| **Runner‑up** | Model    | **GPT-6.2 Sol**     | **Opus 5.5**        | **GPT-6.2 Sol**     |
+|               | Platform | Codex               | Claude Code         | Codex               |
 |               | Level    | Medium              | High                | XHigh               |
-|               | AA       | ≈49.8               | ≈52.2               | ≈53                 |
-|               | Price    | ≈$3.50/1M           | ≈$4.00/1M           | ≈$5.50/1M           |
+|               | AA       | ≈49.8               | 53.6                | ≈53                 |
+|               | Price    | $2.36/1M            | $6.76/1M            | $3.23/1M            |
+| **Backup**    | Model    | **Sonnet 5.5**      | **Gemini 4 Carbon** | **Gemini 4 Carbon** |
+|               | Platform | Claude Code         | Antigravity         | Antigravity         |
+|               | Level    | High                | Medium              | High                |
+|               | AA       | 46.8                | ≈50.8               | ≈53.6               |
+|               | Price    | $3.40/1M            | $4.79/1M            | $11.14/1M           |
 
 Ranked for long-context, high complexity. Price: list $ per 1M tokens (3 in : 1
 out), the output part scaled by the tokens the model writes at that level. ≈
@@ -3048,20 +3048,23 @@ estimated from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
+> Settings updated 2026-11-28 (refresh): The Cost Pick was Sonnet 5.5 · XHigh and the Balanced Pick was Opus 5.5 · High. The Cost, Balanced, and Quality Runner-ups were Gemini 4 Carbon at Low, Medium, and High, and their Backups were GPT-6.2 Sol at Medium, High, and XHigh. Re-ranked with roadmodel 0.2.119.
+
 > Settings updated 2026-11-19 (refresh): Cost Pick was GPT-6.1 Sol · Medium, Balanced Pick was
 > GPT-6.1 Sol · High, Cost Runner-up was Sonnet 5.5 · High, Balanced Runner-up was Opus 5.5 · High,
 > Quality Runner-up was GPT-6.1 Sol · XHigh, Cost Backup was Gemini 4 Carbon · Low, Balanced Backup
 > was Gemini 4 Carbon · Medium, Quality Backup was Gemini 4 Carbon · High. Re-ranked against the
 > current roadmodel catalog.
 
-**Model rationale:** Step 4 is long-context with a knowledge secondary category
-— documentation that must agree, sentence by sentence, with a codebase of eight
-phases, its settings model, its commands, its four existing guides, and the
-pages the screenshots show — at High complexity for its scope and the cost of a
-wrong instruction to a stranger, not novel. On the step alone, the Quality Pick
-fits best: Opus 5.5 on Claude Code at XHigh. It gives this classification
-priority for capability and reasoning depth. The Cost Pick is Sonnet 5.5 on
-Claude Code at XHigh, and the Balanced Pick is Opus 5.5 on Claude Code at High.
+**Model rationale:** Step 4 is long-context with a knowledge secondary category. The documentation
+has to agree with eight phases of code, including the settings model, CLI,
+existing guides, and screens. It is high complexity and uses established
+documentation patterns. The Quality Pick fits this step best. Opus 5.5 on
+Claude Code at XHigh gives the cross-check between the guides, configuration,
+and UI more reasoning depth. The Balanced Pick is GPT-6.2 Sol on Codex at
+Medium for cross-file review at a lower estimated cost. The Cost Pick is
+Gemini 4 Carbon on Antigravity at Low for a lower-cost pass through the source
+material.
 
 ```xml
 <task>
@@ -3601,23 +3604,23 @@ service → rc1 installed from the hash-checked wheel, after the operator's yes
 
 Settings — ladder (`roadmodel ladder --category agentic --complexity medium`):
 
-|               |          | Cost                  | Balanced              | Quality             |
-| ------------- | -------- | --------------------- | --------------------- | ------------------- |
-| **Pick**      | Model    | **Haiku 5.5**         | **Gemini 4 Hydrogen** | **Opus 5.5**        |
-|               | Platform | Claude Code           | Gemini (web / app)    | Claude Code         |
-|               | Level    | High                  | Low                   | High                |
-|               | AA       | 37.8                  | ≈43.1                 | 53.6                |
-|               | Price    | $0.26/1M              | ≈$2.25/1M             | $6.76/1M            |
-| **Runner‑up** | Model    | **Gemini 4 Hydrogen** | **Opus 5.5**          | **Gemini 4 Carbon** |
-|               | Platform | Gemini (web / app)    | Claude Code           | Gemini (web / app)  |
-|               | Level    | Low                   | Medium                | High                |
-|               | AA       | ≈43.1                 | 51.2                  | ≈53.6               |
-|               | Price    | ≈$2.25/1M             | $6.39/1M              | ≈$4.00/1M           |
-| **Backup**    | Model    | **GPT-6.2 Sol**       | **GPT-6.2 Sol**       | **GPT-6.2 Astra**   |
-|               | Platform | Codex                 | Codex                 | Codex               |
-|               | Level    | Low                   | Medium                | High                |
-|               | AA       | ≈44.1                 | ≈49.8                 | ≈53.2               |
-|               | Price    | ≈$3.00/1M             | ≈$3.50/1M             | ≈$16.00/1M          |
+|               |          | Cost                | Balanced            | Quality            |
+| ------------- | -------- | ------------------- | ------------------- | ------------------ |
+| **Pick**      | Model    | **Haiku 5.5**       | **Gemini 4 Carbon** | **Opus 5.5**       |
+|               | Platform | Claude Code         | Antigravity         | Claude Code        |
+|               | Level    | High                | Low                 | High               |
+|               | AA       | 37.8                | ≈46.2               | 53.6               |
+|               | Price    | $0.26/1M            | $2.34/1M            | $6.76/1M           |
+| **Runner‑up** | Model    | **GPT-6.2 Sol**     | **Opus 5.5**        | **Gemini 4 Argon** |
+|               | Platform | Codex               | Claude Code         | Antigravity        |
+|               | Level    | Low                 | Medium              | High               |
+|               | AA       | ≈44.1               | 51.2                | 52.6               |
+|               | Price    | $2.20/1M            | $6.39/1M            | $6.13/1M           |
+| **Backup**    | Model    | **Gemini 4 Carbon** | **GPT-6.2 Sol**     | **GPT-6.2 Astra**  |
+|               | Platform | Antigravity         | Codex               | Codex              |
+|               | Level    | Low                 | Medium              | High               |
+|               | AA       | ≈46.2               | ≈49.8               | ≈53.2              |
+|               | Price    | $2.34/1M            | $2.36/1M            | $9.39/1M           |
 
 Ranked for agentic, medium complexity. Price: list $ per 1M tokens (3 in : 1
 out), the output part scaled by the tokens the model writes at that level. ≈
@@ -3625,20 +3628,21 @@ estimated from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
+> Settings updated 2026-11-28 (refresh): The Balanced Pick was Gemini 4 Hydrogen · Low. The Cost Runner-up was Gemini 4 Hydrogen · Low, the Quality Runner-up was Gemini 4 Carbon · High, and the Cost Backup was GPT-6.2 Sol · Low. Re-ranked with roadmodel 0.2.119.
+
 > Settings updated 2026-11-19 (refresh): Cost Pick was GPT-6.1 Sol · Low, Balanced Pick was Gemini 4
 > Argon · High, Cost Runner-up was Sonnet 5.5 · High, Quality Runner-up was Gemini 4 Argon · High,
 > Cost Backup was Gemini 4 Argon · Low, Balanced Backup was GPT-6.1 Sol · Medium, Quality Backup was
 > GPT-6 Astra · High. Re-ranked against the current roadmodel catalog.
 
-**Model rationale:** Step 5 is agentic with a coding secondary category — a
-version bump, a changelog section, a tag, a watched workflow with a human
-approval in the middle, a scan, an index read back, and a deploy on the
-operator's machine — at Medium complexity, not novel: Step 2's runbook fixes
-every action, and TestPyPI forgives what PyPI would not. On the step alone, the
-Balanced Pick fits best: Gemini 4 Hydrogen on Gemini (web / app) at Low. It
-balances the reasoning demands of this classification with estimated token cost.
-The Cost Pick is Haiku 5.5 on Claude Code at High, and the Quality Pick is Opus
-5.5 on Claude Code at High.
+**Model rationale:** Step 5 is agentic with a coding secondary category. Step 2's runbook
+establishes the release procedure, including version and changelog edits, the
+tag, workflow approval, installed artifact checks, and the operator deployment.
+It is medium complexity. The Balanced Pick fits this step best. Gemini 4
+Carbon on Antigravity at Low can follow the runbook and check the artifacts at
+a modest estimated cost. Haiku 5.5 on Claude Code at High is the Cost Pick for
+routine execution. Opus 5.5 on Claude Code at High is the Quality Pick for
+diagnosing workflow failures or artifact mismatches.
 
 ```xml
 <task>
@@ -4050,23 +4054,23 @@ yes to the tag and approval of the deployment; the GitHub Release `v2.0.0rc2`
 
 Settings — ladder (`roadmodel ladder --category agentic --complexity high`):
 
-|               |          | Cost                  | Balanced              | Quality            |
-| ------------- | -------- | --------------------- | --------------------- | ------------------ |
-| **Pick**      | Model    | **Gemini 4 Hydrogen** | **Sonnet 5.5**        | **Opus 5.5**       |
-|               | Platform | Gemini (web / app)    | Claude Code           | Claude Code        |
-|               | Level    | Medium                | XHigh                 | XHigh              |
-|               | AA       | ≈48.8                 | 51.9                  | 56                 |
-|               | Price    | ≈$2.62/1M             | $3.72/1M              | $8.29/1M           |
-| **Runner‑up** | Model    | **Sonnet 5.5**        | **Gemini 4 Hydrogen** | **Gemini 4 Neon**  |
-|               | Platform | Claude Code           | Gemini (web / app)    | Gemini (web / app) |
-|               | Level    | High                  | High                  | XHigh              |
-|               | AA       | 46.8                  | ≈51.6                 | ≈56.9              |
-|               | Price    | $3.40/1M              | ≈$3.00/1M             | ≈$8.25/1M          |
-| **Backup**    | Model    | **GPT-6.2 Sol**       | **GPT-6.2 Sol**       | **GPT-6.2 Astra**  |
-|               | Platform | Codex                 | Codex                 | Codex              |
-|               | Level    | Medium                | XHigh                 | XHigh              |
-|               | AA       | ≈49.8                 | ≈53                   | ≈54.7              |
-|               | Price    | ≈$3.50/1M             | ≈$5.50/1M             | ≈$22.00/1M         |
+|               |          | Cost                | Balanced           | Quality            |
+| ------------- | -------- | ------------------- | ------------------ | ------------------ |
+| **Pick**      | Model    | **Gemini 4 Carbon** | **Sonnet 5.5**     | **Opus 5.5**       |
+|               | Platform | Antigravity         | Claude Code        | Claude Code        |
+|               | Level    | Low                 | XHigh              | XHigh              |
+|               | AA       | ≈46.2               | 51.9               | 56                 |
+|               | Price    | $2.34/1M            | $3.72/1M           | $8.29/1M           |
+| **Runner‑up** | Model    | **GPT-6.2 Sol**     | **Gemini 4 Argon** | **GPT-6.2 Astra**  |
+|               | Platform | Codex               | Antigravity        | Codex              |
+|               | Level    | Medium              | High               | XHigh              |
+|               | AA       | ≈49.8               | 52.6               | ≈54.7              |
+|               | Price    | $2.36/1M            | $6.13/1M           | $11.45/1M          |
+| **Backup**    | Model    | **Sonnet 5.5**      | **GPT-6.2 Sol**    | **Gemini 4 Argon** |
+|               | Platform | Claude Code         | Codex              | Antigravity        |
+|               | Level    | High                | XHigh              | High               |
+|               | AA       | 46.8                | ≈53                | 52.6               |
+|               | Price    | $3.40/1M            | $3.23/1M           | $6.13/1M           |
 
 Ranked for agentic, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
@@ -4074,22 +4078,22 @@ from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
+> Settings updated 2026-11-28 (refresh): The Cost Pick was Gemini 4 Hydrogen · Medium. The Cost, Balanced, and Quality Runner-ups were Sonnet 5.5 · High, Gemini 4 Hydrogen · High, and Gemini 4 Neon · XHigh, respectively. The Cost Backup was GPT-6.2 Sol · Medium and the Quality Backup was GPT-6.2 Astra · XHigh. Re-ranked with roadmodel 0.2.119.
+
 > Settings updated 2026-11-19 (refresh): Cost Pick was GPT-6.1 Sol · Medium, Balanced Runner-up was
 > GPT-6.1 Sol · High, Quality Runner-up was Gemini 4 Argon · High, Cost Backup was Gemini 4 Argon ·
 > Low, Balanced Backup was Gemini 4 Argon · Medium, Quality Backup was GPT-6 Astra · XHigh. Re-
 > ranked against the current roadmodel catalog.
 
-**Model rationale:** Step 6 is agentic with a planning secondary category — the
-first exposure of the operator's machine to their network, a credential that
-must never cross the chat, a firewall rule, a phone in the operator's hand,
-refusals to prove from the outside, a yank no one can take back cleanly, a
-second candidate through the full pipeline, and three timed deploys — at High
-complexity for the number of interacting actions and the cost of a wrong one,
-not novel: Decisions 6, 9, 10, and 16 fix the protocol. On the step alone, the
-Quality Pick fits best: Opus 5.5 on Claude Code at XHigh. It gives this
-classification priority for capability and reasoning depth. The Cost Pick is
-Gemini 4 Hydrogen on Gemini (web / app) at Medium, and the Balanced Pick is
-Sonnet 5.5 on Claude Code at XHigh.
+**Model rationale:** Step 6 is agentic with a planning secondary category. It combines the first
+LAN exposure, firewall and phone checks, a yank, the next release candidate,
+and three timed deployments. Decisions 6, 9, 10, and 16 establish the protocol,
+and the dependencies between the actions make it high complexity. The Quality
+Pick fits this step best. Opus 5.5 on Claude Code at XHigh gives the network
+verification and rollback sequence more reasoning depth. Sonnet 5.5 on
+Claude Code at XHigh is the lower-cost Balanced Pick at the same effort
+level. Gemini 4 Carbon on Antigravity at Low is the Cost Pick for following
+the established procedure.
 
 ```xml
 <task>
@@ -4530,23 +4534,23 @@ PyPI's 1.0.0 → yanked by the operator, only with their yes.
 
 Settings — ladder (`roadmodel ladder --category agentic --complexity high`):
 
-|               |          | Cost                  | Balanced              | Quality            |
-| ------------- | -------- | --------------------- | --------------------- | ------------------ |
-| **Pick**      | Model    | **Gemini 4 Hydrogen** | **Sonnet 5.5**        | **Opus 5.5**       |
-|               | Platform | Gemini (web / app)    | Claude Code           | Claude Code        |
-|               | Level    | Medium                | XHigh                 | XHigh              |
-|               | AA       | ≈48.8                 | 51.9                  | 56                 |
-|               | Price    | ≈$2.62/1M             | $3.72/1M              | $8.29/1M           |
-| **Runner‑up** | Model    | **Sonnet 5.5**        | **Gemini 4 Hydrogen** | **Gemini 4 Neon**  |
-|               | Platform | Claude Code           | Gemini (web / app)    | Gemini (web / app) |
-|               | Level    | High                  | High                  | XHigh              |
-|               | AA       | 46.8                  | ≈51.6                 | ≈56.9              |
-|               | Price    | $3.40/1M              | ≈$3.00/1M             | ≈$8.25/1M          |
-| **Backup**    | Model    | **GPT-6.2 Sol**       | **GPT-6.2 Sol**       | **GPT-6.2 Astra**  |
-|               | Platform | Codex                 | Codex                 | Codex              |
-|               | Level    | Medium                | XHigh                 | XHigh              |
-|               | AA       | ≈49.8                 | ≈53                   | ≈54.7              |
-|               | Price    | ≈$3.50/1M             | ≈$5.50/1M             | ≈$22.00/1M         |
+|               |          | Cost                | Balanced           | Quality            |
+| ------------- | -------- | ------------------- | ------------------ | ------------------ |
+| **Pick**      | Model    | **Gemini 4 Carbon** | **Sonnet 5.5**     | **Opus 5.5**       |
+|               | Platform | Antigravity         | Claude Code        | Claude Code        |
+|               | Level    | Low                 | XHigh              | XHigh              |
+|               | AA       | ≈46.2               | 51.9               | 56                 |
+|               | Price    | $2.34/1M            | $3.72/1M           | $8.29/1M           |
+| **Runner‑up** | Model    | **GPT-6.2 Sol**     | **Gemini 4 Argon** | **GPT-6.2 Astra**  |
+|               | Platform | Codex               | Antigravity        | Codex              |
+|               | Level    | Medium              | High               | XHigh              |
+|               | AA       | ≈49.8               | 52.6               | ≈54.7              |
+|               | Price    | $2.36/1M            | $6.13/1M           | $11.45/1M          |
+| **Backup**    | Model    | **Sonnet 5.5**      | **GPT-6.2 Sol**    | **Gemini 4 Argon** |
+|               | Platform | Claude Code         | Codex              | Antigravity        |
+|               | Level    | High                | XHigh              | High               |
+|               | AA       | 46.8                | ≈53                | 52.6               |
+|               | Price    | $3.40/1M            | $3.23/1M           | $6.13/1M           |
 
 Ranked for agentic, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
@@ -4554,21 +4558,22 @@ from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
+> Settings updated 2026-11-28 (refresh): The Cost Pick was Gemini 4 Hydrogen · Medium. The Cost, Balanced, and Quality Runner-ups were Sonnet 5.5 · High, Gemini 4 Hydrogen · High, and Gemini 4 Neon · XHigh, respectively. The Cost Backup was GPT-6.2 Sol · Medium and the Quality Backup was GPT-6.2 Astra · XHigh. Re-ranked with roadmodel 0.2.119.
+
 > Settings updated 2026-11-19 (refresh): Cost Pick was GPT-6.1 Sol · Medium, Balanced Runner-up was
 > GPT-6.1 Sol · High, Quality Runner-up was Gemini 4 Argon · High, Cost Backup was Gemini 4 Argon ·
 > Low, Balanced Backup was Gemini 4 Argon · Medium, Quality Backup was GPT-6 Astra · XHigh. Re-
 > ranked against the current roadmodel catalog.
 
-**Model rationale:** Step 7 is agentic with a knowledge secondary category — a
-record of a dozen kinds of evidence to complete and check, a version and a
-changelog to set, a tag, a publish behind a scan and an approval, two kinds of
-fresh install, an upgrade on the operator's machine, an alarm to prove, and a
-yank to recommend — at High complexity because every action is public and
-permanent, not novel: Steps 2, 5, and 6 rehearsed each of them. On the step
-alone, the Quality Pick fits best: Opus 5.5 on Claude Code at XHigh. It gives
-this classification priority for capability and reasoning depth. The Cost Pick
-is Gemini 4 Hydrogen on Gemini (web / app) at Medium, and the Balanced Pick is
-Sonnet 5.5 on Claude Code at XHigh.
+**Model rationale:** Step 7 is agentic with a knowledge secondary category. It ties the readiness
+record and operator approvals to the tag, publication, fresh-install checks,
+operator upgrade, canary, and yank decision. The public release and its
+dependencies make it high complexity. Steps 2, 5, and 6 establish and rehearse
+the procedure. The Quality Pick fits this step best. Opus 5.5 on Claude Code
+at XHigh gives the readiness review and publishing decisions more reasoning
+depth. Sonnet 5.5 on Claude Code at XHigh is the lower-cost Balanced Pick.
+Gemini 4 Carbon on Antigravity at Low is the Cost Pick for following the
+scripted release checks.
 
 ```xml
 <task>
@@ -4997,23 +5002,23 @@ Sonnet 5.5 on Claude Code at XHigh.
 
 Settings — ladder (`roadmodel ladder --category coding --complexity medium`):
 
-|               |          | Cost                 | Balanced              | Quality             |
-| ------------- | -------- | -------------------- | --------------------- | ------------------- |
-| **Pick**      | Model    | **Gemini 3.8 Flash** | **Gemini 4 Hydrogen** | **Opus 5.5**        |
-|               | Platform | Antigravity          | Gemini (web / app)    | Claude Code         |
-|               | Level    | Medium               | Low                   | High                |
-|               | AA       | 39.8                 | ≈43.1                 | 53.6                |
-|               | Price    | $1.99/1M             | ≈$2.25/1M             | $6.76/1M            |
-| **Runner‑up** | Model    | **GPT-6.2 Sol**      | **Opus 5.5**          | **Gemini 4 Carbon** |
-|               | Platform | Codex                | Claude Code           | Gemini (web / app)  |
-|               | Level    | Low                  | Medium                | High                |
-|               | AA       | ≈44.1                | 51.2                  | ≈53.6               |
-|               | Price    | ≈$3.00/1M            | $6.39/1M              | ≈$4.00/1M           |
-| **Backup**    | Model    | **Sonnet 5.5**       | **GPT-6.2 Sol**       | **GPT-6.2 Sol**     |
-|               | Platform | Claude Code          | Codex                 | Codex               |
-|               | Level    | Medium               | Medium                | High                |
-|               | AA       | 40.8                 | ≈49.8                 | ≈52.2               |
-|               | Price    | $3.18/1M             | ≈$3.50/1M             | ≈$4.00/1M           |
+|               |          | Cost                 | Balanced            | Quality            |
+| ------------- | -------- | -------------------- | ------------------- | ------------------ |
+| **Pick**      | Model    | **Gemini 3.8 Flash** | **Gemini 4 Carbon** | **Gemini 4 Argon** |
+|               | Platform | Antigravity          | Antigravity         | Antigravity        |
+|               | Level    | Medium               | Low                 | High               |
+|               | AA       | 39.8                 | ≈46.2               | 52.6               |
+|               | Price    | $1.99/1M             | $2.34/1M            | $6.13/1M           |
+| **Runner‑up** | Model    | **GPT-6.2 Sol**      | **Opus 5.5**        | **Opus 5.5**       |
+|               | Platform | Codex                | Claude Code         | Claude Code        |
+|               | Level    | Low                  | Medium              | High               |
+|               | AA       | ≈44.1                | 51.2                | 53.6               |
+|               | Price    | $2.20/1M             | $6.39/1M            | $6.76/1M           |
+| **Backup**    | Model    | **Sonnet 5.5**       | **GPT-6.2 Sol**     | **GPT-6.2 Sol**    |
+|               | Platform | Claude Code          | Codex               | Codex              |
+|               | Level    | Medium               | Medium              | High               |
+|               | AA       | 40.8                 | ≈49.8               | ≈52.2              |
+|               | Price    | $3.18/1M             | $2.36/1M            | $2.69/1M           |
 
 Ranked for coding, medium complexity. Price: list $ per 1M tokens (3 in : 1
 out), the output part scaled by the tokens the model writes at that level. ≈
@@ -5021,21 +5026,22 @@ estimated from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
+> Settings updated 2026-11-28 (refresh): The Balanced Pick was Gemini 4 Hydrogen · Low, the Quality Pick was Opus 5.5 · High, and the Quality Runner-up was Gemini 4 Carbon · High. Re-ranked with roadmodel 0.2.119.
+
 > Settings updated 2026-11-19 (refresh): Cost Pick was GPT-6.1 Sol · Medium, Balanced Pick was
 > GPT-6.1 Sol · High, Quality Pick was Gemini 4 Argon · High, Cost Runner-up was Sonnet 5.5 · High,
 > Balanced Runner-up was Gemini 4 Carbon · Medium, Quality Runner-up was Opus 5.5 · High, Cost
 > Backup was Gemini 4 Argon · Low, Balanced Backup was Opus 5.5 · Medium, Quality Backup was GPT-6.1
 > Sol · High. Re-ranked against the current roadmodel catalog.
 
-**Model rationale:** Step 8 is coding with a long-context secondary category —
-the mechanical translation of `verify_phase08.py`'s structure into this phase's
-deliverables, about fifty-six static checks and thirty-two V rows, a test file,
-a findings ledger, a matrix entry, and the closure edits — at Medium complexity,
-not novel: the template, the output format, and the nesting rule are all fixed.
-On the step alone, the Balanced Pick fits best: Gemini 4 Hydrogen on Gemini (web
-/ app) at Low. It balances the reasoning demands of this classification with
-estimated token cost. The Cost Pick is Gemini 3.8 Flash on Antigravity at
-Medium, and the Quality Pick is Opus 5.5 on Claude Code at High.
+**Model rationale:** Step 8 is coding with a long-context secondary category. It adapts the
+Phase 8 verifier to the Phase 9 checks, tests, QA findings, CI matrix, and
+closure. It is medium complexity with an established template, output format,
+and nesting rule. The Balanced Pick fits this step best. Gemini 4 Carbon on
+Antigravity at Low fits the structured port and its cross-file validation.
+Gemini 3.8 Flash on Antigravity at Medium is the Cost Pick for mechanical
+checks. Gemini 4 Argon on Antigravity at High is the Quality Pick for deeper
+review of the verifier's release evidence and failure paths.
 
 ```xml
 <task>
@@ -5800,10 +5806,10 @@ workflow above maps directly to the corresponding row below.
 | 2    | Release pipeline               | Opus 5.5       | Complete — PR #131 |
 | 3    | LAN mode                       | Opus 5.5       | Complete — PR #132 |
 | 4    | Documentation                  | Opus 5.5       | Not started        |
-| 5    | Release candidate (TestPyPI)   | Gemini 4 Hydrogen | Not started        |
+| 5    | Release candidate (TestPyPI)   | Gemini 4 Carbon   | Not started        |
 | 6    | LAN gate, yank and patch       | Opus 5.5       | Not started        |
 | 7    | 2.0.0 on PyPI                  | Opus 5.5       | Not started        |
-| 8    | QA + verify_phase09.py         | Gemini 4 Hydrogen | Not started        |
+| 8    | QA + verify_phase09.py         | Gemini 4 Carbon   | Not started        |
 | V1   | What ships is tested           | CI             | --                 |
 | V2   | Release pipeline               | CI             | --                 |
 | V3   | LAN mode                       | CI             | --                 |
@@ -5861,69 +5867,63 @@ Opus 5.5 on Claude Code at High.
 
 PROMPT: Step 4 — Documentation
 MODEL: Opus 5.5
-BACKUP: GPT-6.2 Sol — Codex · Intelligence XHigh
+BACKUP: Gemini 4 Carbon — Antigravity · Effort High · Thinking On
 PLATFORM: Claude Code
 EFFORT: XHigh
 ORCHESTRATION: None
 CONVERSATION: New
-RATIONALE: TASK: long-context, documentation that must agree with the whole
-codebase. On the step alone, the Quality Pick fits best: Opus 5.5 on Claude Code
-at XHigh. It gives this classification priority for capability and reasoning
-depth. The Cost Pick is Sonnet 5.5 on Claude Code at XHigh, and the Balanced
-Pick is Opus 5.5 on Claude Code at High.
+RATIONALE: TASK: Cross-check documentation against eight phases of code. The Quality Pick
+fits best. Opus 5.5 on Claude Code at XHigh has more reasoning depth for the
+cross-check. The Balanced Pick is GPT-6.2 Sol on Codex at Medium. The Cost
+Pick is Gemini 4 Carbon on Antigravity at Low.
 
 PROMPT: Step 5 — The release candidate
-MODEL: Gemini 4 Hydrogen
+MODEL: Gemini 4 Carbon
 BACKUP: GPT-6.2 Sol — Codex · Intelligence Medium
-PLATFORM: Gemini (web / app)
+PLATFORM: Antigravity
 EFFORT: Low
 THINKING: On
 CONVERSATION: New
-RATIONALE: TASK: agentic, a scripted release run on TestPyPI with a human
-approval inside it. On the step alone, the Balanced Pick fits best: Gemini 4
-Hydrogen on Gemini (web / app) at Low. It balances the reasoning demands of this
-classification with estimated token cost. The Cost Pick is Haiku 5.5 on Claude
-Code at High, and the Quality Pick is Opus 5.5 on Claude Code at High.
+RATIONALE: TASK: Follow the TestPyPI release runbook, including the operator approval.
+The Balanced Pick fits best. Gemini 4 Carbon on Antigravity at Low suits the
+scripted workflow and artifact checks. The Cost Pick is Haiku 5.5 on Claude
+Code at High. The Quality Pick is Opus 5.5 on Claude Code at High.
 
 PROMPT: Step 6 — The readiness rehearsals
 MODEL: Opus 5.5
-BACKUP: GPT-6.2 Astra — Codex · Intelligence XHigh
+BACKUP: Gemini 4 Argon — Antigravity · Effort High · Thinking On
 PLATFORM: Claude Code
 EFFORT: XHigh
 ORCHESTRATION: None
 CONVERSATION: New
-RATIONALE: TASK: agentic, the first LAN exposure, a yank, a second candidate,
-and timed rollbacks. On the step alone, the Quality Pick fits best: Opus 5.5 on
-Claude Code at XHigh. It gives this classification priority for capability and
-reasoning depth. The Cost Pick is Gemini 4 Hydrogen on Gemini (web / app) at
-Medium, and the Balanced Pick is Sonnet 5.5 on Claude Code at XHigh.
+RATIONALE: TASK: Rehearse LAN access, yank the candidate, and verify timed rollbacks.
+The Quality Pick fits best. Opus 5.5 on Claude Code at XHigh offers deeper
+reasoning across the dependent operations. The Balanced Pick is Sonnet 5.5
+on Claude Code at XHigh. The Cost Pick is Gemini 4 Carbon on Antigravity at Low.
 
 PROMPT: Step 7 — 2.0.0
 MODEL: Opus 5.5
-BACKUP: GPT-6.2 Astra — Codex · Intelligence XHigh
+BACKUP: Gemini 4 Argon — Antigravity · Effort High · Thinking On
 PLATFORM: Claude Code
 EFFORT: XHigh
 ORCHESTRATION: None
 CONVERSATION: New
-RATIONALE: TASK: agentic, the irreversible release and its readiness sign-off.
-On the step alone, the Quality Pick fits best: Opus 5.5 on Claude Code at XHigh.
-It gives this classification priority for capability and reasoning depth. The
-Cost Pick is Gemini 4 Hydrogen on Gemini (web / app) at Medium, and the Balanced
-Pick is Sonnet 5.5 on Claude Code at XHigh.
+RATIONALE: TASK: Publish the permanent release after reviewing the readiness evidence.
+The Quality Pick fits best. Opus 5.5 on Claude Code at XHigh offers deeper
+reasoning for the release gates. The Balanced Pick is Sonnet 5.5 on Claude
+Code at XHigh. The Cost Pick is Gemini 4 Carbon on Antigravity at Low.
 
 PROMPT: Step 8 — QA + verify_phase09.py
-MODEL: Gemini 4 Hydrogen
+MODEL: Gemini 4 Carbon
 BACKUP: GPT-6.2 Sol — Codex · Intelligence Medium
-PLATFORM: Gemini (web / app)
+PLATFORM: Antigravity
 EFFORT: Low
 THINKING: On
 CONVERSATION: New
-RATIONALE: TASK: mechanical translation of the prior verify-script template into
-this phase's deliverables. On the step alone, the Balanced Pick fits best:
-Gemini 4 Hydrogen on Gemini (web / app) at Low. It balances the reasoning
-demands of this classification with estimated token cost. The Cost Pick is
-Gemini 3.8 Flash on Antigravity at Medium, and the Quality Pick is Opus 5.5 on
-Claude Code at High.
+RATIONALE: TASK: Adapt the Phase 8 verifier and confirm the final release evidence.
+The Balanced Pick fits best. Gemini 4 Carbon on Antigravity at Low suits
+the structured port. The Cost Pick is Gemini 3.8 Flash on Antigravity at
+Medium. The Quality Pick is Gemini 4 Argon on Antigravity at High.
 ```
 
 ---
