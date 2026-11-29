@@ -2995,9 +2995,9 @@ and the Balanced Pick is Opus 5.5 on Claude Code at High.
 
 ---
 
-## Step 4 — Documentation
+## Step 4 — Documentation ✅
 
-**Status:** Not started
+**Status:** Complete — PR #134 (2026-11-29)
 
 > **Goal:** Write the documentation for someone who installed from PyPI
 > (Decisions 11 and 12). `README.md` becomes the PyPI page — what Weatherbot is
@@ -3046,6 +3046,8 @@ high`):
 Ranked for long-context, high complexity. Price: list $ per 1M tokens (3 in : 1
 out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
+
+> Ran 2026-11-29: Quality Runner-up — GPT-6.2 Sol · XHigh.
 
 **Conversation:** New
 
@@ -5810,7 +5812,7 @@ workflow above maps directly to the corresponding row below.
 | 1    | Tested dependencies, Pythons   | Gemini 4 Hydrogen | Complete — PR #129 |
 | 2    | Release pipeline               | Opus 5.5       | Complete — PR #131 |
 | 3    | LAN mode                       | Opus 5.5       | Complete — PR #132 |
-| 4    | Documentation                  | Opus 5.5       | Not started        |
+| 4    | Documentation                  | Opus 5.5       | Complete — PR #134 |
 | 5    | Release candidate (TestPyPI)   | Gemini 4 Carbon   | Not started        |
 | 6    | LAN gate, yank and patch       | Opus 5.5       | Not started        |
 | 7    | 2.0.0 on PyPI                  | Opus 5.5       | Not started        |
