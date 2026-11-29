@@ -83,7 +83,7 @@ changes only together with a new verification date.
 Every request sends:
 
 ```text
-weatherbot/2.0.0.dev0 (+https://github.com/nathanramoscfa/weatherbot)
+weatherbot/2.0.0rc1 (+https://github.com/nathanramoscfa/weatherbot)
 ```
 
 The NWS API requires a User-Agent that identifies the application, and
