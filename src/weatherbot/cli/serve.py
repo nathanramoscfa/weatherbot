@@ -156,14 +156,16 @@ def _make_serve_network(context: Context) -> Network:
 
 
 def _warn_lan_start(address: str, port: int) -> None:
-    host = f"[{address}]" if ":" in address else address
     warning = (
-        f"LAN mode requested at http://{host}:{port} over unencrypted HTTP. "
+        "LAN mode requested over unencrypted HTTP. "
         "Anyone on the network holding the token can read locations, change settings, "
         "spend the AI allowance, and prune history. Use LAN mode only on a trusted home "
         "network. To turn it off, set [web] lan = false and unset WEATHERBOT_WEB_LAN "
         "if it is set, then restart serve."
     )
+    if sys.stderr is not None and sys.stderr.isatty():
+        host = f"[{address}]" if ":" in address else address
+        typer.echo(f"LAN dashboard address: http://{host}:{port}", err=True)
     typer.echo(warning, err=True)
     LOGGER.warning("%s", warning)
 
