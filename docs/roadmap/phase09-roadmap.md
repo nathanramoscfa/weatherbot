@@ -4345,11 +4345,34 @@ the established procedure.
 
     Current state (as of Phase 8, post-Phase-9 Step 5):
 
-    - `2.0.0rc1` is on TestPyPI and the GitHub pre-release `v2.0.0rc1`,
-      published through `release.yml` (Step 5); the operator's service runs it
-      from the hash-checked wheel (soak start recorded by Step 5's Stage 6
-      below this line, with rc1's run URL, smokes, scan counts, and digests,
-      for this step's PR to copy into the record).
+    - Copy this Step 5 evidence into the readiness record. The operator
+      approved the annotated tag `v2.0.0rc1` on PR #136's merge commit `5fb017c`.
+      The build and all four built-wheel installs passed on Ubuntu and Windows
+      with Python 3.13 and 3.15. The first upload stopped at TestPyPI's
+      `invalid-publisher` error. The operator saved the pending publisher and
+      approved the retry on the same tag. Attempt 2 published rc1, passed
+      all four installs from TestPyPI, and created the GitHub pre-release.
+      https://github.com/nathanramoscfa/weatherbot/actions/runs/46322193469/attempts/2
+    - The local denylist scan of the downloaded release artifacts found zero
+      matches across 172 wheel files and 173 source archive files. Both were
+      checked again before the retry approval. The following SHA-256 values
+      matched the build log, TestPyPI files and GitHub release assets.
+      - Wheel `9b26e18244bc414f0734644992ca9093a65270c2041ef6a8f59730edba7dab97`
+      - Source archive `209de5f7bf3078e2d6364c77c010f9671688d3dfef2cb361a7289df5bd110276`
+    - TestPyPI reported Python `>=3.13` and a `text/markdown` description.
+      Both provenance statements matched the release workflow and file digests.
+      The operator checked the rendered README, dashboard image, Install
+      section and guide link. All 16 GitHub targets in the README returned 200.
+      The GitHub pre-release includes both distributions, the replay corpus and
+      its verified checksum. https://github.com/nathanramoscfa/weatherbot/releases/tag/v2.0.0rc1
+    - The operator approved installing the verified GitHub wheel. The service
+      reports a soak start of `2026-11-30T01:01:58.097897Z` (November 29,
+      20:01:58 EST). Its health endpoint reported `2.0.0rc1`, UI present,
+      database revision `0010` current and no stale heartbeat at verification.
+      Offline doctor passed `web` and `migrations`. All eleven checks passed
+      with the uv tool launcher first on PATH. On the existing user PATH, only
+      `path` failed because the retired Python 3.11 launcher resolves first.
+      The scheduled service uses the uv tool's absolute interpreter path.
     - LAN mode (Step 3): `[web] lan`, `lan_address`, `lan_hosts`;
       `WEATHERBOT_WEB_TOKEN` (at least 32 characters); the second listener;
       `POST /api/session` and its cookie; the limits (the sixth failure in
