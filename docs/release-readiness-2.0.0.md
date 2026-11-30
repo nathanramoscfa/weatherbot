@@ -20,11 +20,45 @@ pull request whose merge commit `v2.0.0` tags links this document.
 | 8  | Documentation complete | [PyPI README](../README.md), [user guide](GUIDE.md), [configuration reference](CONFIGURATION.md), [always-on setup](ALWAYS-ON.md), [troubleshooting](TROUBLESHOOTING.md), [migration](MIGRATING.md), [AI](AI.md), [alert ladder](ALERT-LADDER.md), [data sources](DATA_SOURCES.md), [notifications](NOTIFICATIONS.md), [LAN](LAN.md), [security](../SECURITY.md), [contributing](../CONTRIBUTING.md), and [six screenshots](images/). [test_docs.py](../tests/test_docs.py) checks README pins and text, relative links, Typer command coverage, settings and variables, and the PNG size budget. [test_export_config_reference.py](../tests/scripts/test_export_config_reference.py) proves check mode detects stale output and writes nothing. | Step 4 | Complete |
 | 9  | Every external source re-verified live by `live-smoke.yml` within 7 days of the `v2.0.0` tag | Pending `live-smoke.yml` run URL and date within 7 days of tag | Step 7 | Open |
 | 10 | Synthetic demonstration scenarios (`AL802026`, `Hurricane Demo`) and test fixtures confirmed absent from both wheel and sdist | Automated gate added in `scripts/check_dist.py` (Step 2); pending final pre-tag verification on `2.0.0` artifacts | Step 7 | Open |
-| 11 | Release candidate `2.0.0rc1` published to TestPyPI, post-publish smokes green on both runners, and soaked >= 24 hours on the operator's service (`doctor` passing, no stale heartbeat) | Pending Step 5 release run URL, TestPyPI verification, and >= 24h soak log | Step 5 | Open |
+| 11 | Release candidate `2.0.0rc1` published to TestPyPI, post-publish smokes green on both runners, and soaked >= 24 hours on the operator's service (`doctor` passing, no stale heartbeat) | The service started its soak on 2026-11-30 at 01:01:58 UTC. The 24-hour health and heartbeat check is pending. [Publication and install evidence](#release-candidate-200rc1) | Steps 5–7 | In progress |
 | 12 | LAN mode readiness gate (first non-loopback bind on operator's home network, phone loading dashboard & live updates via token prompt, refusals verified, startup warning logged, `doctor` web check green, `docs/LAN.md` marked supported) | Pending Step 3 implementation and Step 6 live rehearsal | Step 6 | Open |
 | 13 | Rollback rehearsal (yank `2.0.0rc1` on TestPyPI, publish `2.0.0rc2` patch, roll operator service back and forward, every stage duration recorded) | Pending Step 6 rehearsal and measured durations | Step 6 | Open |
 | 14 | Open issues and pull requests dispositioned | Pending final Step 7 inventory (tracking open issues #33, #95, #121, #125 and stale PR #120) | Step 7 | Open |
 | 15 | Post-release install health signal (`install-canary.yml` armed and proved; GitHub 60-day schedule-inactivity disable limit documented in `docs/RELEASING.md`) | Workflow added in Step 2; armed and proved with real + simulated-failure runs after `2.0.0` publishes | Step 7 | Open |
+
+## Release candidate 2.0.0rc1
+
+The annotated tag `v2.0.0rc1` points to PR #136's merge commit `5fb017c`.
+The build and all four wheel installs passed on Ubuntu and Windows with
+Python 3.13 and 3.15. TestPyPI declined the first upload with
+`invalid-publisher`. After the operator configured the pending publisher
+and approved the retry, the same run published rc1, passed all four installs
+from TestPyPI, and created the GitHub pre-release. [Release run, attempt 2](https://github.com/nathanramoscfa/weatherbot/actions/runs/46322193469/attempts/2)
+
+The local denylist scan found zero matches across 172 wheel members and 173
+source archive members. Both were checked again before the operator approved
+the retry.
+The build, downloaded distributions, TestPyPI provenance statements, and GitHub
+release assets agreed on these SHA-256 digests.
+
+| Distribution | SHA-256 |
+| --- | --- |
+| Wheel | `9b26e18244bc414f0734644992ca9093a65270c2041ef6a8f59730edba7dab97` |
+| Source archive | `209de5f7bf3078e2d6364c77c010f9671688d3dfef2cb361a7289df5bd110276` |
+
+TestPyPI declared Python `>=3.13` and a `text/markdown` description. Both
+provenance statements identify the release workflow. All 16 GitHub targets
+in the README returned HTTP 200. The operator checked the rendered README,
+dashboard image, installation example and guide link. The pre-release also
+includes the replay corpus and its verified checksum. [GitHub pre-release](https://github.com/nathanramoscfa/weatherbot/releases/tag/v2.0.0rc1)
+
+The operator approved installing the verified wheel on the Windows service. At soak
+start (`2026-11-30T01:01:58.097897Z`), health reported rc1, the UI present,
+database revision `0010` current, and no stale heartbeat. Offline doctor
+passed all eleven checks with the installed uv launcher first on PATH. On the
+ordinary user PATH, only the `path` check failed because the retired Python
+3.11 launcher resolves first. Task Scheduler uses the uv tool's absolute
+interpreter path.
 
 ## Operator sign-off
 
