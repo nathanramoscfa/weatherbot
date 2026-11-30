@@ -294,10 +294,12 @@ them.
    must never stop the hurricane monitor, and `/api/health` and `doctor`'s `web`
    check report it; the same happens when the LAN socket cannot bind (the
    address has left the machine). Every start with LAN on prints and logs a
-   warning: the address, that the traffic is unencrypted HTTP, that anyone on
+   warning that the traffic is unencrypted HTTP, that anyone on
    the network who holds the token can read the locations, change settings,
    spend the AI allowance, and prune history, that LAN mode belongs on a trusted
-   home network only, and how to turn it off. `/api/health` reports `lan` (on or
+   home network only, and how to turn it off. From the Step 6 fix onward, the
+   address appears separately in an interactive terminal. Service logs and
+   redirected startup output omit it. `/api/health` reports `lan` (on or
    off, the address, whether it listens, and why not, never the token), and the
    app shell's header shows a LAN chip. Every existing guard stays: the host
    allowlist, now per listener — `ALLOWED_HOSTS` (unchanged) on the loopback
@@ -4039,7 +4041,8 @@ diagnosing workflow failures or artifact mismatches.
 **Status:** Not started
 
 > **Goal:** Pass the two readiness gates that only real use can pass (Decisions
-> 6 and 10). First the LAN gate, on rc1 as the operator's service runs it: the
+> 6 and 10). For the first LAN gate, the operator's service runs a locally
+> built rc2 candidate containing the startup-log privacy fix. The
 > operator generates and sets `WEATHERBOT_WEB_TOKEN` without it crossing the
 > chat, sets `[web] lan` and `lan_address`, adds a Windows Defender Firewall
 > rule for the Private profile and the port, and opens the dashboard on their
@@ -4373,6 +4376,11 @@ the established procedure.
       with the uv tool launcher first on PATH. On the existing user PATH, only
       `path` failed because the retired Python 3.11 launcher resolves first.
       The scheduled service uses the uv tool's absolute interpreter path.
+    - On 2026-11-29 the operator chose the fixed local candidate for the phone
+      rehearsal and verification on published rc2 afterward. Published rc1
+      writes the LAN address in its startup warning. Keep rc1 on loopback,
+      including during rollback. Record the local wheel's SHA-256 separately
+      from the published rc2 digest.
     - LAN mode (Step 3): `[web] lan`, `lan_address`, `lan_hosts`;
       `WEATHERBOT_WEB_TOKEN` (at least 32 characters); the second listener;
       `POST /api/session` and its cookie; the limits (the sixth failure in
@@ -4476,8 +4484,9 @@ the established procedure.
       rc1's wheel (time it; this is the "pin the previous version" rollback),
       and forward to rc2 again; after each, read `/api/health`'s version and
       `doctor --offline --json`. No revision separates them, so no migration
-      runs. If rc2 changed LAN code and LAN mode is on, repeat proof (6) of
-      the gate on rc2 and record it.
+      runs. Verify the published rc2 wheel on the service and repeat the LAN
+      checks with the operator's approval. Disable LAN before starting rc1
+      during rollback. Restore the operator's chosen setting on the fixed rc2.
     </requirement>
 
     <requirement>
@@ -4498,7 +4507,8 @@ the established procedure.
 
 ### Step 6 acceptance criteria
 
-- The LAN gate passed on the operator's network with rc1: the phone loaded the
+- The LAN gate passed on the operator's network with the fixed local rc2
+  candidate, followed by verification on published rc2. The phone loaded the
   dashboard through the token prompt and showed a live update; from the LAN
   address, a request without credentials answered 401, the sixth wrong token 429
   with `Retry-After`, a foreign `Host` 400, and the shell 200; loopback still

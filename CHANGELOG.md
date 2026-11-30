@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0rc2] - 2026-11-29
+
+The LAN startup warning now keeps the dashboard address out of the service
+log and redirected output. An interactive terminal still shows the address.
+
 ## [2.0.0rc1] - 2026-11-29
 
 Weatherbot 2.0 is a rewrite for monitoring hurricane threats at multiple

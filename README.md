@@ -5,7 +5,7 @@ National Hurricane Center (NHC) and National Weather Service (NWS) products.
 It gives each place a five-level threat assessment, keeps a history, and can
 notify you of changes through its command line and local dashboard.
 
-![Weatherbot dashboard during a simulated hurricane](https://github.com/nathanramoscfa/weatherbot/raw/v2.0.0rc1/docs/images/dashboard.png)
+![Weatherbot dashboard during a simulated hurricane](https://github.com/nathanramoscfa/weatherbot/raw/v2.0.0rc2/docs/images/dashboard.png)
 
 *Demonstration data from a simulated hurricane and two public landmarks.*
 
@@ -13,26 +13,26 @@ Official products decide the level. Optional Claude features explain the
 assessment and can answer questions about stored data. Follow official feeds
 and emergency instructions for life-safety decisions. Weatherbot keeps your
 places and history locally. The guides describe the data sent to
-[external sources](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/docs/DATA_SOURCES.md), [Anthropic](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/docs/AI.md),
-and [ntfy](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/docs/NOTIFICATIONS.md).
+[external sources](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/docs/DATA_SOURCES.md), [Anthropic](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/docs/AI.md),
+and [ntfy](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/docs/NOTIFICATIONS.md).
 
 ## Status
 
 Weatherbot 2.0.0 is in release-candidate testing on
-[TestPyPI](https://test.pypi.org/project/weatherbot/2.0.0rc1/). The current release on
+[TestPyPI](https://test.pypi.org/project/weatherbot/2.0.0rc2/). The current release on
 PyPI is the retired `weatherbot==1.0.0`. Its source is available at
 [v1.0.0](https://github.com/nathanramoscfa/weatherbot/tree/v1.0.0).
 
 ## Install
 
 To try the candidate, download the `.whl` from
-[TestPyPI's download files](https://test.pypi.org/project/weatherbot/2.0.0rc1/#files).
+[TestPyPI's download files](https://test.pypi.org/project/weatherbot/2.0.0rc2/#files).
 From the directory containing that wheel, run the following commands. This
 installs the candidate from the local file and its dependencies from PyPI.
 `uv` can download Python 3.13 if needed.
 
 ```sh
-uv tool install --python 3.13 ./weatherbot-2.0.0rc1-py3-none-any.whl
+uv tool install --python 3.13 ./weatherbot-2.0.0rc2-py3-none-any.whl
 weatherbot --version
 ```
 
@@ -82,7 +82,7 @@ Run `weatherbot COMMAND --help` for options.
 ### Running unattended
 
 On Windows, `weatherbot install-task` registers a monitor at sign-in and
-an hourly fallback check. The [always-on guide](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/docs/ALWAYS-ON.md)
+an hourly fallback check. The [always-on guide](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/docs/ALWAYS-ON.md)
 covers Windows and an example for Linux.
 
 ### The dashboard
@@ -96,27 +96,27 @@ notifications, AI, retention, and application details.
 
 ## Documentation
 
-- [User guide](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/docs/GUIDE.md). Install, watch places, use the dashboard, upgrade, and uninstall.
-- [Configuration](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/docs/CONFIGURATION.md). Find each setting, its default, and its environment override.
-- [Always-on setup](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/docs/ALWAYS-ON.md). Run Weatherbot at Windows sign-in or with Linux user services.
-- [Troubleshooting](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/docs/TROUBLESHOOTING.md). Diagnose startup, stale data, notifications, AI, replay, and LAN access.
-- [Migrating from 1.0.0](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/docs/MIGRATING.md). Replace the retired installation and set up your places again.
-- [AI](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/docs/AI.md). Set up Claude, see what reaches Anthropic, and control spending.
-- [Alert ladder](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/docs/ALERT-LADDER.md). Read the five levels, the rules that decide them, and their evidence.
-- [Data sources](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/docs/DATA_SOURCES.md). See coverage by basin, official feeds, and external requests.
-- [Notifications](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/docs/NOTIFICATIONS.md). Configure desktop, browser, and phone notifications.
-- [LAN mode](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/docs/LAN.md). Read the current support status and local-network setup.
-- [Security policy](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/SECURITY.md). Report a vulnerability privately.
+- [User guide](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/docs/GUIDE.md). Install, watch places, use the dashboard, upgrade, and uninstall.
+- [Configuration](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/docs/CONFIGURATION.md). Find each setting, its default, and its environment override.
+- [Always-on setup](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/docs/ALWAYS-ON.md). Run Weatherbot at Windows sign-in or with Linux user services.
+- [Troubleshooting](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/docs/TROUBLESHOOTING.md). Diagnose startup, stale data, notifications, AI, replay, and LAN access.
+- [Migrating from 1.0.0](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/docs/MIGRATING.md). Replace the retired installation and set up your places again.
+- [AI](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/docs/AI.md). Set up Claude, see what reaches Anthropic, and control spending.
+- [Alert ladder](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/docs/ALERT-LADDER.md). Read the five levels, the rules that decide them, and their evidence.
+- [Data sources](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/docs/DATA_SOURCES.md). See coverage by basin, official feeds, and external requests.
+- [Notifications](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/docs/NOTIFICATIONS.md). Configure desktop, browser, and phone notifications.
+- [LAN mode](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/docs/LAN.md). Read the current support status and local-network setup.
+- [Security policy](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/SECURITY.md). Report a vulnerability privately.
 
 ## Disclaimer
 
 Weatherbot is for information only. Follow the NHC, NWS, and local emergency
-management for official guidance. Read the full [DISCLAIMER.md](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/DISCLAIMER.md).
+management for official guidance. Read the full [DISCLAIMER.md](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/DISCLAIMER.md).
 
 ## Development
 
-See [CONTRIBUTING.md](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/CONTRIBUTING.md) for checkout setup and tests.
+See [CONTRIBUTING.md](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/CONTRIBUTING.md) for checkout setup and tests.
 
 ## License
 
-[MIT](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc1/LICENSE).
+[MIT](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/LICENSE).

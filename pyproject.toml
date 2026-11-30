@@ -5,7 +5,7 @@ build-backend = "uv_build"
 
 [project]
 name = "weatherbot"
-version = "2.0.0rc1"
+version = "2.0.0rc2"
 description = "A personal hurricane-threat monitor built on official NHC and NWS products; informational only, never a substitute for official guidance."
 readme = "README.md"
 license = "MIT"
