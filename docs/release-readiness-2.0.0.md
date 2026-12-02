@@ -20,7 +20,7 @@ pull request whose merge commit `v2.0.0` tags links this document.
 | 8  | Documentation complete | [PyPI README](../README.md), [user guide](GUIDE.md), [configuration reference](CONFIGURATION.md), [always-on setup](ALWAYS-ON.md), [troubleshooting](TROUBLESHOOTING.md), [migration](MIGRATING.md), [AI](AI.md), [alert ladder](ALERT-LADDER.md), [data sources](DATA_SOURCES.md), [notifications](NOTIFICATIONS.md), [LAN](LAN.md), [security](../SECURITY.md), [contributing](../CONTRIBUTING.md), and [six screenshots](images/). [test_docs.py](../tests/test_docs.py) checks README pins and text, relative links, Typer command coverage, settings and variables, and the PNG size budget. [test_export_config_reference.py](../tests/scripts/test_export_config_reference.py) proves check mode detects stale output and writes nothing. | Step 4 | Complete |
 | 9  | Every external source re-verified live by `live-smoke.yml` within 7 days of the `v2.0.0` tag | Pending `live-smoke.yml` run URL and date within 7 days of tag | Step 7 | Open |
 | 10 | Synthetic demonstration scenarios (`AL802026`, `Hurricane Demo`) and test fixtures confirmed absent from both wheel and sdist | Automated gate added in `scripts/check_dist.py` (Step 2); pending final pre-tag verification on `2.0.0` artifacts | Step 7 | Open |
-| 11 | Release candidate `2.0.0rc1` published to TestPyPI, post-publish smokes green on both runners, and soaked >= 24 hours on the operator's service (`doctor` passing, no stale heartbeat) | The service started its soak on 2026-11-30 at 01:01:58 UTC. The 24-hour health and heartbeat check is pending. [Publication and install evidence](#release-candidate-200rc1) | Steps 5–7 | In progress |
+| 11 | Release candidate `2.0.0rc1` published to TestPyPI, post-publish smokes green on both runners, and soaked >= 24 hours on the operator's service (`doctor` passing, no stale heartbeat) | Published on TestPyPI. All four post-publish installs passed. During the first 24 hours on the service, all 24 hourly fallback checks found the monitor healthy. [Soak and doctor results](#release-candidate-200rc1) | Steps 5–7 | Complete |
 | 12 | LAN mode readiness gate (first non-loopback bind on operator's home network, phone loading dashboard & live updates via token prompt, refusals verified, startup warning logged, `doctor` web check green, `docs/LAN.md` marked supported) | The fixed local wheel passed isolated Windows install checks. The phone rehearsal and verification on the published rc2 are pending. [Rehearsal build](#local-rc2-rehearsal-build) | Step 6 | In progress |
 | 13 | Rollback rehearsal (yank `2.0.0rc1` on TestPyPI, publish `2.0.0rc2` patch, roll operator service back and forward, every stage duration recorded) | Pending Step 6 rehearsal and measured durations | Step 6 | Open |
 | 14 | Open issues and pull requests dispositioned | Pending final Step 7 inventory (tracking open issues #33, #95, #121, #125 and stale PR #120) | Step 7 | Open |
@@ -59,6 +59,18 @@ passed all eleven checks with the installed uv launcher first on PATH. On the
 ordinary user PATH, only the `path` check failed because the retired Python
 3.11 launcher resolves first. Task Scheduler uses the uv tool's absolute
 interpreter path.
+
+During the first 24 hours, all 24 hourly fallback checks found the monitor
+healthy and all nine service cycles completed. The last healthy check before
+the December 2 Windows reboot was at 17:25 UTC, more than 64 hours after
+installation. By then, 65 hourly checks had found the monitor healthy, all
+22 service cycles had completed, and the notification history contained zero
+stale-monitor or degraded-source alarms during the soak.
+
+At 18:03 UTC on December 2, the restarted service reported rc1 on loopback,
+the UI present, database revision `0010` current and zero stale heartbeats
+across 13 entries. Offline doctor again passed all eleven checks with the
+installed uv launcher first on PATH. On the ordinary PATH only `path` failed.
 
 ## Local rc2 rehearsal build
 
