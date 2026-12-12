@@ -306,8 +306,9 @@ them.
    socket, only `lan_address` and `lan_hosts` on the LAN socket, so a spoofable
    LAN name never reaches the unauthenticated loopback API — the fetch-metadata
    and same-origin write guard, tightened so a cookie-authenticated LAN write
-   must carry `Sec-Fetch-Site: same-origin` (with a `SameSite=Strict` cookie,
-   the CSRF defence), JSON-only writes, the CSP and its nonce (`CSP_SUFFIX`
+   must carry `Sec-Fetch-Site: same-origin` or, on plain HTTP where browsers
+   omit Fetch Metadata headers, an exact `Origin: http://<Host>` match (with a
+   `SameSite=Strict` cookie, the CSRF defence), JSON-only writes, the CSP and its nonce (`CSP_SUFFIX`
    stays exact), no cross-origin read, `proxy_headers=False` (so no header can
    claim a loopback peer), and `limit_concurrency`. Browser notifications need a
    secure context, which `http://<lan address>` is not, so `notify.ts` reports
