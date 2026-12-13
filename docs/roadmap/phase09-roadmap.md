@@ -4037,9 +4037,9 @@ diagnosing workflow failures or artifact mismatches.
 
 ---
 
-## Step 6 — The readiness rehearsals
+## Step 6 — The readiness rehearsals ✅
 
-**Status:** Not started
+**Status:** Complete — PR #146 (2026-12-13)
 
 > **Goal:** Pass the two readiness gates that only real use can pass (Decisions
 > 6 and 10). For the first LAN gate, the operator's service runs a locally
@@ -4089,6 +4089,9 @@ Settings — ladder (`roadmodel ladder --category agentic --complexity high`):
 Ranked for agentic, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Ran 2026-11-29 to 2026-12-02: Quality Runner-up — GPT-6.2 Astra · XHigh; resumed 2026-12-07 to 2026-12-13 on Antigravity — Gemini 4 Carbon · High (Cost Pick) and Gemini 4 Neon · XHigh.
+> Settings updated 2026-12-13: was Cost Pick Gemini 4 Carbon · Low. Resumed Antigravity sessions ran Gemini 4 Carbon · High and Gemini 4 Neon · XHigh.
 
 **Conversation:** New
 
@@ -5853,7 +5856,7 @@ workflow above maps directly to the corresponding row below.
 | 3    | LAN mode                       | Opus 5.5       | Complete — PR #132 |
 | 4    | Documentation                  | Opus 5.5       | Complete — PR #134 |
 | 5    | Release candidate (TestPyPI)   | Gemini 4 Carbon   | Complete — PR #136 |
-| 6    | LAN gate, yank and patch       | Opus 5.5       | Not started        |
+| 6    | LAN gate, yank and patch       | Opus 5.5       | Complete — PR #146 |
 | 7    | 2.0.0 on PyPI                  | Opus 5.5       | Not started        |
 | 8    | QA + verify_phase09.py         | Gemini 4 Carbon   | Not started        |
 | V1   | What ships is tested           | CI             | --                 |
