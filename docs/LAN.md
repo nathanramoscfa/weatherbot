@@ -1,7 +1,7 @@
 <!-- docs/LAN.md -->
 # LAN mode
 
-**Status: not yet supported — rehearsed in Phase 9 Step 6.**
+**Status: Supported — rehearsed on 2026-12-13.**
 
 LAN mode lets you open the Weatherbot dashboard from a phone on your trusted
 home network. It adds a listener on one LAN address alongside the local
@@ -37,9 +37,14 @@ and the [always-on guide](ALWAYS-ON.md) for restarting the Windows task.
    # lan_hosts = ["weather-station.home"]
    ```
 
-3. From an elevated PowerShell, allow inbound TCP on the Private profile for
-   your LAN address and the dashboard port only. Replace the example address
-   and use your configured port if it differs from 8765.
+3. Confirm your home network connection uses the **Private** Windows network
+   profile (under **Settings → Network & internet** or with
+   `Get-NetConnectionProfile` / `Set-NetConnectionProfile -NetworkCategory Private`),
+   because Windows Defender Firewall ignores `-Profile Private` rules while an
+   adapter is marked **Public**. From an elevated PowerShell, allow inbound TCP
+   on the Private profile for your LAN address and the dashboard port only.
+   Replace the example address and use your configured port if it differs from
+   8765.
 
    ```powershell
    New-NetFirewallRule -DisplayName "Weatherbot LAN" -Direction Inbound `
@@ -77,5 +82,7 @@ To revoke sessions, generate a new token, replace the Windows User variable,
 and restart `\Weatherbot\serve`. Enter the new token on each phone.
 
 To turn LAN mode off, set `[web] lan = false` and remove the
-`WEATHERBOT_WEB_LAN` override if you set it. Restart the task and remove the
-**Weatherbot LAN** firewall rule if you no longer need it.
+`WEATHERBOT_WEB_LAN` override if you set it. Restart the task, remove the
+**Weatherbot LAN** firewall rule if you no longer need it, and revert your
+adapter's Windows network profile if you switched it to Private only for LAN
+mode.

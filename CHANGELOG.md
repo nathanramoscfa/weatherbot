@@ -7,10 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.0.0rc2] - 2026-11-29
+## [2.0.0rc2] - 2026-12-13
 
-The LAN startup warning now keeps the dashboard address out of the service
-log and redirected output. An interactive terminal still shows the address.
+LAN mode is now supported after passing the real-network phone readiness gate,
+and two blocking defects found during the rehearsal are fixed: the startup
+warning keeps the LAN address out of the rotating service log and redirected
+output (showing it in interactive terminals only), and cookie-authenticated LAN
+writes accept an exact `Origin: http://<Host>` match on plain HTTP where
+browsers omit `Sec-Fetch-Site`.
+
+### Phase 9 — Release 2.0 (since 2.0.0rc1)
+- Mark [LAN mode](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0rc2/docs/LAN.md)
+  supported after verifying the phone sign-in flow, LAN chip, live SSE updates,
+  `doctor`, startup log, firewall rule, and boundary refusals on a real home
+  network (Phase 9 Step 6).
+- `src/weatherbot/cli/serve.py`: keep the LAN dashboard address in interactive
+  terminals only so the rotating service log and redirected stderr emit the
+  unencrypted-HTTP warning without recording the private address.
+- `src/weatherbot/web/guards.py`: accept an exact `Origin: http://<Host>` match
+  beside `Sec-Fetch-Site: same-origin` on cookie-authenticated LAN writes so
+  state-changing actions such as **Check now** work from real phone browsers
+  over plain HTTP, while still refusing missing, foreign, `null`,
+  scheme-mismatched, or contradictory headers.
 
 ## [2.0.0rc1] - 2026-11-29
 
