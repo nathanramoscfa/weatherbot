@@ -111,9 +111,12 @@ def test_serve_reports_lan_problem_or_warns_at_start(  # noqa: PLR0913 - cases a
         assert attempted[1][0] == lan_address
         assert attempted[2:] == []
         assert attempted[1][1] > 0
-        assert f"http://{lan_address}:{attempted[1][1]}" in result.stderr
+        log_text = paths.log_file_path.read_text(encoding="utf-8")
+        assert lan_address not in log_text
+        assert lan_address not in result.stderr
         for phrase in ("unencrypted HTTP", "prune history", "trusted home", "WEATHERBOT_WEB_LAN"):
             assert phrase in result.stderr
+            assert phrase in log_text
             assert any(
                 phrase in record.getMessage() and record.levelno == logging.WARNING
                 for record in caplog.records

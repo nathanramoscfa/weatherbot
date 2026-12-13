@@ -155,6 +155,18 @@ def test_session_cookie_and_write_rules(lan_app: LanApp, lan_credential: str) ->
             json_header = {"Content-Type": "application/json"}
             delete = await client.delete("/api/session", headers=json_header)
             assert delete.status_code == HTTPStatus.FORBIDDEN
+            for bad_headers in (
+                {**json_header, "Origin": "http://foreign.test"},
+                {**json_header, "Origin": "null"},
+                {**json_header, "Origin": f"https://{LAN_NAME}:8765"},
+                {
+                    **json_header,
+                    "Origin": f"http://{LAN_NAME}:8765",
+                    "Sec-Fetch-Site": "cross-site",
+                },
+            ):
+                delete = await client.delete("/api/session", headers=bad_headers)
+                assert delete.status_code == HTTPStatus.FORBIDDEN
             same_origin = {**json_header, "Sec-Fetch-Site": "same-origin"}
             delete = await client.delete(
                 "/api/session", headers={**same_origin, "Origin": "http://foreign.test"}
@@ -164,8 +176,33 @@ def test_session_cookie_and_write_rules(lan_app: LanApp, lan_credential: str) ->
             assert delete.status_code == HTTPStatus.NO_CONTENT
             assert "Max-Age=0" in delete.headers["set-cookie"]
             assert (await client.get("/api/health")).status_code == HTTPStatus.UNAUTHORIZED
+            # Plain HTTP browsers omit Sec-Fetch-Site on non-loopback LAN origins and send Origin.
+            assert (
+                await client.post("/api/session", json={"token": lan_credential})
+            ).status_code == HTTPStatus.NO_CONTENT
+            delete = await client.delete(
+                "/api/session", headers={**json_header, "Origin": f"http://{LAN_NAME}:8765"}
+            )
+            assert delete.status_code == HTTPStatus.NO_CONTENT
+            assert (await client.get("/api/health")).status_code == HTTPStatus.UNAUTHORIZED
             delete = await client.delete(
                 "/api/session", headers={**json_header, "Authorization": f"Bearer {lan_credential}"}
+            )
+            assert delete.status_code == HTTPStatus.NO_CONTENT
+        async with lan_app.client(
+            host=lan_app.address,
+            peer=str(IPv4Network("192.0.2.0/24")[31]),
+            listening=lan_app.address,
+        ) as ip_client:
+            assert (
+                await ip_client.post("/api/session", json={"token": lan_credential})
+            ).status_code == HTTPStatus.NO_CONTENT
+            delete = await ip_client.delete(
+                "/api/session",
+                headers={
+                    "Content-Type": "application/json",
+                    "Origin": f"http://{lan_app.address}:8765",
+                },
             )
             assert delete.status_code == HTTPStatus.NO_CONTENT
 

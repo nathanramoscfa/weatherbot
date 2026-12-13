@@ -227,6 +227,27 @@ class ListenerHostGuard:
         await guard(scope, receive, send)
 
 
+def _is_same_origin_lan_write(headers: Headers) -> bool:
+    """Require same-origin proof on cookie-authenticated LAN writes.
+
+    Browsers omit ``Sec-Fetch-Site`` on non-trustworthy origins such as plain
+    ``http://<lan-ip>``, while still sending ``Origin`` on state-changing requests.
+    Accept ``Sec-Fetch-Site: same-origin`` or an exact ``Origin: http://<Host>``
+    match, rejecting contradictory or missing headers.
+    """
+    fetch_site_raw = headers.get("sec-fetch-site")
+    fetch_site = fetch_site_raw.strip().lower() if fetch_site_raw is not None else None
+    origin_raw = headers.get("origin")
+    origin = origin_raw.strip().lower() if origin_raw is not None else None
+    host = headers.get("host", "").strip().lower()
+    expected_origin = f"http://{host}" if host else ""
+    if fetch_site is not None and fetch_site != "same-origin":
+        return False
+    if origin is not None and (not expected_origin or origin != expected_origin):
+        return False
+    return fetch_site == "same-origin" or (bool(expected_origin) and origin == expected_origin)
+
+
 class LanAuthGuard:
     """Authenticate and limit LAN requests while leaving loopback traffic untouched."""
 
@@ -249,9 +270,7 @@ class LanAuthGuard:
                 return retry_response(wait)
         if cookie is None or not self._lan.sessions.verify(cookie):
             return unauthorized(stale_cookie=cookie is not None)
-        if scope["method"] in WRITE_METHODS and (
-            request.headers.get("sec-fetch-site", "").strip().lower() != "same-origin"
-        ):
+        if scope["method"] in WRITE_METHODS and not _is_same_origin_lan_write(request.headers):
             return JSONResponse(
                 {"detail": "A LAN session write must be same-origin"}, status_code=403
             )
