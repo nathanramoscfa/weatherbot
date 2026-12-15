@@ -4859,8 +4859,68 @@ scripted release checks.
 
     - `2.0.0rc2` is on TestPyPI (rc1 yanked) and the GitHub pre-release
       `v2.0.0rc2`; the operator's service runs rc2; LAN mode is supported and
-      is on or off as the operator chose (Step 6). Step 6's Stage 6 writes the
-      rehearsal's durations and run URLs below this line.
+      is off as chosen for the operator's desktop (Step 6). Copy the Step 6
+      post-merge evidence below into `docs/release-readiness-2.0.0.md` (closing
+      rows 12 and 13) and replace `"Under an hour (TBD once rehearsed)"` in
+      `docs/roadmap/ROADMAP.md`'s Rollback table:
+      - Annotated tag `v2.0.0rc2` peels to PR #146's squash commit `dc5d729`
+        (`dc5d729953c13a05ab6bf6f53b7f712c7c2ce10b`). Release run:
+        https://github.com/nathanramoscfa/weatherbot/actions/runs/49212651698
+        (`build`, all four `smoke-built`, `publish-testpypi`, all four
+        `smoke-published`, and `github-release` passed; `publish-pypi` skipped).
+        GitHub pre-release:
+        https://github.com/nathanramoscfa/weatherbot/releases/tag/v2.0.0rc2
+      - Pre-approval `scripts/check_dist.py --version 2.0.0rc2 --with-denylist`
+        found zero matches across the downloaded wheel (`188` zip entries) and
+        source archive (`173` files). The following SHA-256 digests matched
+        across the `build` log, downloaded `dist`, TestPyPI JSON, TestPyPI PEP
+        740 provenance (`GitHub` / `nathanramoscfa/weatherbot` / `release.yml`
+        / `testpypi`), and the GitHub pre-release assets:
+        - Wheel (`864,571` bytes): `49bb3a643cb4dfd1c27853650694fd61873061704b2da91d1a8eabeff3390fb8`
+        - Source archive (`781,568` bytes): `14acd0bc2f31ebe85f764a74eca9fd92ec7b3a08fad2dbe1b571a7a717250a3a`
+        - Replay corpus (`weatherbot-replay-corpus-2.0.0rc2.zip`, `6,653,527` bytes): `92e57175473c97f709d91a671eebab3c4d48e2cb3fe3f1a75247851e5129678a` (matches `.sha256`).
+      - Yank-and-patch timings (UTC, one clock): `t0` (`2.0.0rc1` yank verified
+        on TestPyPI with reason `"Rehearsal of the yank-and-patch runbook"`):
+        `2026-12-14T04:29:22Z`; `t1` (`v2.0.0rc2` tag pushed):
+        `2026-12-14T04:29:27Z` (`build` `20s`, `smoke-built` 4/4 `72s`);
+        `publish-testpypi` (`21s`) after operator GitHub UI approval; `t2` (all
+        four `smoke-published` green): `2026-12-14T15:17:33Z` (`67s`;
+        `github-release` `15s`). Active pipeline time (`t1` to `t2`, excluding
+        the `10h 44m 57s` overnight human wait at the `testpypi` gate): **3m 05s
+        (`185s`)** (`3m 23s` / `203s` including `github-release`); wall-clock
+        `t0` to `t2`: `10h 48m 11s`.
+      - PEP 592 proofs in fresh temporary Python 3.13 virtual environments:
+        `pip install --no-deps --index-url https://test.pypi.org/simple/ weatherbot==2.0.0rc1`
+        exited `0` (installed yanked `2.0.0rc1` with reason);
+        `pip install --no-deps --pre --index-url https://test.pypi.org/simple/ "weatherbot<2.0.0rc2"`
+        exited `1` (ignored yanked `2.0.0rc1`, no matching distribution);
+        unpinned `--pre weatherbot` exited `0` and installed `2.0.0rc2`.
+      - Repeat LAN verification on the published `2.0.0rc2` wheel (`49bb3a64...`,
+        `2026-12-15`): confirmed graceful bind-refusal fallback when DHCP
+        rotated the adapter IP (loopback and monitoring stayed healthy while
+        reporting `LAN socket could not bind (OSError)`), then after updating
+        `lan_address` to the current adapter IP (`10.3s` start), verified
+        `/api/health` (`2.0.0rc2`, `lan.listening: true`, DB `0010`, `stale: false`),
+        unencrypted-HTTP startup warning in `weatherbot.log` with neither
+        address nor token, `doctor --offline --json` (`web` pass naming LAN
+        mode; 11/11 uv-first `PATH`, 10/11 ordinary `PATH`), plain-HTTP cookie
+        write (`POST /api/session` `204` -> `GET /api/health` `200` ->
+        `DELETE /api/session` with `Origin` `204`), and all six ordered probes
+        (`200`, `200`, `401`, `400`, `200`, `[401x5, 429]` with
+        `Retry-After: 300`, loopback `200`).
+      - Timed local service rollback and roll-forward (`2026-12-15`, Python
+        `3.15.0` uv tool, DB `0010` throughout, zero migrations; LAN disabled
+        in `weatherbot.toml` before starting `rc1` and left off on `rc2`):
+        - Published `2.0.0rc2` install (`22:46:19Z–22:47:35Z`): `75.7s` (included
+          `60s` poll on the stale DHCP `lan_address`; clean restart `10.3s`).
+        - Rollback to `2.0.0rc1` (`9b26e182...`, loopback only,
+          `22:50:35Z–22:51:19Z`): **`43.2s`** (`/api/health` `2.0.0rc1`,
+          `ui.present: true`, DB `0010`, `stale: false`, `lan.enabled: false`;
+          `doctor` 11/11 uv-first, 10/11 ordinary).
+        - Roll-forward to published `2.0.0rc2` (`49bb3a64...`, loopback only,
+          LAN off, `22:51:40Z–22:52:25Z`): **`44.5s`** (`/api/health`
+          `2.0.0rc2`, `ui.present: true`, DB `0010`, `stale: false`,
+          `lan.enabled: false`; `doctor` 11/11 uv-first, 10/11 ordinary).
     - `docs/release-readiness-2.0.0.md` holds the rows Steps 1 to 6 filled;
       the rows left are this step's: the denylist scans, gitleaks over the
       full history, the audits and licences, the disclaimer surfaces, the live
