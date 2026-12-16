@@ -269,7 +269,6 @@ the two agree.
 | gpt-6.3-astra         | $8.00 | $40.00 | $25.34     | Very High    | Very High    | ✓      |
 | gemini-4-carbon       | $4.00 | $20.00 | $22.29     | High         | High         | ✓      |
 | gemini-4-neon         | $3.00 | $15.00 | $20.33     | High         | High         | ✓      |
-| gemini-4-argon        | $4.00 | $20.00 | $12.27     | Medium       | Medium       | ✓      |
 | muse-wonder           | $4.00 | $20.00 | $11.71     | Medium       | Medium       | ✓      |
 | gemini-4-hydrogen     | $1.50 | $7.50  | $10.54     | Medium       | Medium       | ✓      |
 | claude-sonnet-5-5     | $2.00 | $10.00 | $7.94      | Low          | Low          | ✓      |
@@ -446,3 +445,4 @@ model per line, in exactly this form:
 - mistral/Ministral 3 14B — named by one source only; re-checked each run (declined 2026-12-09)
 - mistral/Ministral 3 3B — named by one source only; re-checked each run (declined 2026-12-09)
 - mistral/Ministral 3 8B — named by one source only; re-checked each run (declined 2026-12-09)
+- google/Gemini Nano Banana 2.1 — an image, audio, video, embedding, robotics or computer-use model; the catalog rates general text models (declined 2026-12-15)
