@@ -1826,8 +1826,8 @@ environment check, reopen the issue or open a follow-up.
 
 | Surface                 | Rollback                                                        | Time to execute |
 |-------------------------|-----------------------------------------------------------------|-----------------|
-| PyPI package            | Yank the release, publish a patch; consumers pin the previous version | Under an hour (TBD once rehearsed) |
-| Operator's local service| `uv tool install weatherbot==<previous>` and restart the task   | Minutes         |
+| PyPI package            | Yank the release, publish a patch; consumers pin the previous version | 3 min 05 s of pipeline time from tag to the last post-publish smoke, plus the operator's approval wait (rehearsed 2026-12-14 on TestPyPI: rc1 yanked, rc2 published) |
+| Operator's local service| `uv tool install weatherbot==<previous>` and restart the task   | 43.2 s back, 44.5 s forward (rehearsed 2026-12-15: rc2 → rc1 → rc2, database at `0010`) |
 | Local SQLite database   | Restore the pre-migration copy the application made             | Minutes         |
 | Scheduled tasks         | `weatherbot uninstall-task`, reinstall the previous version's tasks | Minutes      |
 | GitHub Actions workflows| Revert the workflow commit                                      | Minutes         |

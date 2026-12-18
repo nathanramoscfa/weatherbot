@@ -7,6 +7,55 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-18
+
+Weatherbot 2.0.0 is the first release of version 2, a rewrite of the retired
+1.0.0. It watches hurricane threats for the places you choose and gives each a
+five-level threat assessment decided only by official National Hurricane
+Center (NHC) and National Weather Service (NWS) products. A command line and a
+local dashboard show the evidence, record each change, send notifications, and
+replay past storms. Optional Claude features explain stored data; they never
+decide a level, and everything works with AI off.
+
+What breaks from 1.0.0:
+
+- Weatherbot 2 requires Python 3.13 or later; 1.0.0 ran on Python 3.11. On an
+  older Python, pip cannot install 2.0.0.
+- Commands, settings, and data do not carry over. `weatherbot serve` or
+  `weatherbot check` replaces `weatherbot run`, `weatherbot.toml` replaces the
+  `.env` settings, you add your places again, and the optional AI uses
+  Anthropic's Claude in place of OpenAI. The
+  [migration guide](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0/docs/MIGRATING.md)
+  maps every old command and setting.
+- AI-written threat levels and the AI web-search fallback outside NOAA
+  coverage are gone. When an official input is missing, the assessment names
+  the gap.
+
+Also in 2.0.0:
+
+- Optional LAN mode serves the dashboard to a phone on a trusted home network
+  behind a token. It is off by default, and the loopback dashboard is
+  unchanged ([LAN guide](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0/docs/LAN.md)).
+- The replay corpus of past storms ships beside the package, as
+  `weatherbot-replay-corpus-2.0.0.zip` with its `.sha256` on the GitHub
+  Release; the package holds no corpus.
+
+The release candidates' entries below, 2.0.0rc1 and 2.0.0rc2, are part of this
+release.
+
+### Phase 9 — Release 2.0 (since 2.0.0rc2)
+- Complete and sign the
+  [release readiness record](https://github.com/nathanramoscfa/weatherbot/blob/v2.0.0/docs/release-readiness-2.0.0.md)
+  (Phase 9 Step 7). It records the history and tree scans, the audits, every
+  disclaimer surface and its test, the live re-verification of every source,
+  the soaks, the LAN gate, the rollback rehearsal, and a disposition for every
+  open issue and pull request.
+- `docs/DATA_SOURCES.md`: 18 register rows re-verified live on 2026-12-16.
+- `README.md`: `## Status` names the release, and `## Install` returns to the
+  PyPI commands.
+- Development tooling only (nothing that ships): `cross-spawn` 7.1.2 and
+  `minimatch` 11.0.10 in the frontend lock (#145, #140).
+
 ## [2.0.0rc2] - 2026-12-13
 
 LAN mode is now supported after passing the real-network phone readiness gate,

@@ -4549,9 +4549,9 @@ the established procedure.
 
 ---
 
-## Step 7 — 2.0.0
+## Step 7 — 2.0.0 ✅
 
-**Status:** Not started
+**Status:** Complete — PR #152 (2026-12-18)
 
 > **Goal:** Release Weatherbot 2.0.0 as a decision, not a side effect (Decisions
 > 5, 8, 13, 16, and 17). The readiness record is completed — the scans, the
@@ -4603,6 +4603,8 @@ Settings — ladder (`roadmodel ladder --category agentic --complexity high`):
 Ranked for agentic, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Ran 2026-12-16 to 2026-12-18: Quality Pick — Opus 5.5 · XHigh.
 
 **Conversation:** New
 
@@ -5917,7 +5919,7 @@ workflow above maps directly to the corresponding row below.
 | 4    | Documentation                  | Opus 5.5       | Complete — PR #134 |
 | 5    | Release candidate (TestPyPI)   | Gemini 4 Carbon   | Complete — PR #136 |
 | 6    | LAN gate, yank and patch       | Opus 5.5       | Complete — PR #146 |
-| 7    | 2.0.0 on PyPI                  | Opus 5.5       | Not started        |
+| 7    | 2.0.0 on PyPI                  | Opus 5.5       | Complete — PR #152 |
 | 8    | QA + verify_phase09.py         | Gemini 4 Carbon   | Not started        |
 | V1   | What ships is tested           | CI             | --                 |
 | V2   | Release pipeline               | CI             | --                 |
