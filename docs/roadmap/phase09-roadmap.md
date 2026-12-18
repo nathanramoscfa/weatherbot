@@ -5396,6 +5396,103 @@ review of the verifier's release evidence and failure paths.
     this step's PR records in `docs/release-readiness-2.0.0.md` (and in
     `docs/MIGRATING.md`, if the decision changed it).
 
+    Step 7's post-release evidence (2026-12-18, UTC), for this step's PR to
+    copy into `docs/release-readiness-2.0.0.md` (closing row 15 and recording
+    the release) and for `--post` to read back:
+    - Tag and release run. The annotated tag `v2.0.0` ("Weatherbot 2.0.0")
+      peels to PR #152's squash commit `f6e83c6`
+      (`f6e83c6d4d4f89fdb6bba73e44e8466c2a8416df`) and was pushed at
+      15:41:15Z. Release run:
+      https://github.com/nathanramoscfa/weatherbot/actions/runs/50329291544
+      (attempt 2 concluded success: `build`, all four `smoke-built`,
+      `publish-pypi`, all four `smoke-published`, and `github-release` passed;
+      `publish-testpypi` skipped). Attempt 1's `publish-pypi` failed with
+      PyPI's `invalid-publisher`: no trusted publisher was registered for the
+      `pypi` environment, although the record's row 2 said one was. Nothing
+      was uploaded (PyPI's 2.0.0 JSON answered 404). The operator registered
+      the publisher (`nathanramoscfa/weatherbot`, `release.yml`, environment
+      `pypi`), the agent re-ran the failed jobs on the same tag with `gh run
+      rerun --failed`, and the operator approved the `pypi` deployment in
+      GitHub's UI (the run's approvals list `nathanramoscfa`, `pypi`).
+      `publish-pypi` ran 16:09:14Z to 16:09:33Z, the four `smoke-published`
+      jobs 16:09:36Z to 16:11:12Z, and `github-release` 16:11:20Z to
+      16:11:32Z.
+    - Digests (SHA-256). These are equal across the agent's local build (built
+      twice, byte-identical), the `build` log, the downloaded `dist` artifact,
+      PyPI's JSON, PyPI's PEP 740 provenance (publisher GitHub,
+      `nathanramoscfa/weatherbot`, `release.yml`, environment `pypi`; the
+      PyPI publish/v1 predicate; subject digests equal), and the GitHub
+      Release assets:
+      - `weatherbot-2.0.0-py3-none-any.whl` (864,529 bytes):
+        `b45bfe1e184797053e096323bc6b201642d23e9ded1c574aaf5e099e5b991e79`
+      - `weatherbot-2.0.0.tar.gz` (781,468 bytes):
+        `8053e1c9fa2240c77a8b46f64f03d8a41dd8b3cdd1b1c7e147a8d83bf72a10b6`
+      - `weatherbot-replay-corpus-2.0.0.zip` (6,653,527 bytes, GitHub
+        Release only; it matches its `.sha256` asset):
+        `92e57175473c97f709d91a671eebab3c4d48e2cb3fe3f1a75247851e5129678a`
+      - `weatherbot-replay-corpus-2.0.0.zip.sha256` (101 bytes):
+        `2342d88f09c69a4d88a7c5a48fdf2134b70a1f364840cdd66e27f0592c4131be`
+
+      Before the approval, `scripts/check_dist.py --with-denylist` found zero
+      matches in the downloaded wheel (188 zip entries) and source archive
+      (173 files).
+    - Readbacks. PyPI (https://pypi.org/project/weatherbot/2.0.0/) lists
+      2.0.0 as the latest release, with `requires_python` `>=3.13`, the
+      classifier `Development Status :: 5 - Production/Stable`, and a
+      `text/markdown` description byte-equal to `v2.0.0:README.md`. Its files
+      were uploaded at 16:09:29Z and 16:09:31Z, and the operator confirmed the
+      page renders. The GitHub Release
+      https://github.com/nathanramoscfa/weatherbot/releases/tag/v2.0.0
+      ("Weatherbot 2.0.0", published 16:11:30Z) is the repository's latest
+      release, not a pre-release. It carries the four assets above, and its
+      notes are the changelog's 2.0.0 summary. Every `smoke-published` job
+      logged `OK pypi (uv tool) weatherbot==2.0.0` and `OK pypi (pip)
+      weatherbot==2.0.0`.
+    - The operator's service (Decision 16, run away from HH:25). The upgrade
+      ran `schtasks /End`, then `uv tool install --reinstall` of
+      `weatherbot==2.0.0` from PyPI (on uv's managed CPython 3.15.0,
+      replacing `2.0.0rc2`), then `schtasks /Run`. It took 42.7 s, from the
+      stop at 19:27:46Z to `/api/health` answering 2.0.0 at 19:28:28Z.
+      `/api/health` then reported `version` `2.0.0`, `ui.present` true, the
+      database at `0010` (current), `corpus` true, `stale` false, LAN off,
+      and 13 heartbeats with none stale. `weatherbot --version` prints 2.0.0.
+      `doctor --offline --json` passed 11 of 11 checks with uv's tool
+      directory first on `PATH`. On the ordinary `PATH` it passed 10 of 11:
+      only `path` failed, because the legacy Python 3.11 version 1 launcher
+      comes first. All 171 installed files match the PyPI wheel's RECORD
+      hashes.
+    - Install canary. The dispatch run
+      https://github.com/nathanramoscfa/weatherbot/actions/runs/50371920771
+      (`install-canary`, 19:29:55Z) succeeded on `ubuntu-latest` and
+      `windows-latest`, and each logged `OK pypi latest (uv tool)
+      weatherbot==2.0.0`. The dispatch run
+      https://github.com/nathanramoscfa/weatherbot/actions/runs/50372231262
+      (`install-canary (simulated failure)`, 19:31:33Z) failed on both
+      runners, at "Prove the failure alarm" only. GitHub logged the failure
+      in the operator's web notifications at 19:33:06Z but sent no email:
+      the operator's Actions email had been off since 2026-11-13, the date of
+      the last Actions email from any repository. The operator then turned
+      Actions email back on for failed workflows only (GitHub settings,
+      Notifications, System, Actions; GitHub offers no API for it). A second
+      `simulate_failure` dispatch,
+      https://github.com/nathanramoscfa/weatherbot/actions/runs/50404922505
+      (22:49:26Z), failed the same way at 22:50:41Z. GitHub's failure email,
+      "[nathanramoscfa/weatherbot] Run failed: install-canary - main
+      (f6e83c6)", reached the operator's inbox at 22:51:01Z. The agent read
+      only its date, subject, and labels in the inbox, at the operator's
+      direction. Row 15's alarm proof is run 50404922505.
+    - Version 1 (Decision 17). The operator yanked 1.0.0 (wheel and source
+      archive) on pypi.org on 2026-12-18 with the reason "Retired: install
+      weatherbot 2.x (Python 3.13 or later), or pin ==1.0.0". It has a colon
+      where Step 7 proposed a semicolon. PyPI's simple index and JSON show
+      both files yanked with that reason. In a fresh Python 3.13
+      environment, `pip install weatherbot==1.0.0` installed it and printed
+      the yank warning and reason. On Python 3.12, an unpinned `uv pip
+      install --dry-run weatherbot` failed: 1.0.0 is yanked, and 2.0.0 needs
+      Python 3.13 or later. `docs/MIGRATING.md` and the README say version 1
+      remains available with the exact pin `weatherbot==1.0.0`, which is
+      still true. This step's PR may add that pip warns it was yanked.
+
     Reference scripts (pattern templates):
 
     - scripts/verify_phase08.py (closest structural precedent: 60 static
