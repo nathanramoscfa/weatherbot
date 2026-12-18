@@ -302,5 +302,5 @@ The operator chose these on 2026-12-16 for everything open that day.
   upload by design, and Step 8 records it.
 - **Approved by:** `nathanramoscfa`, the operator and sole maintainer
 - **Date:** 2026-12-18
-- **Tagging PR:** the Phase 9 Step 7 version pull request (`chore(release):
-  Weatherbot 2.0.0`), whose merge commit `v2.0.0` tags after the operator's yes
+- **Tagging PR:** [#152](https://github.com/nathanramoscfa/weatherbot/pull/152), whose
+  merge commit `v2.0.0` tags after the operator's yes
