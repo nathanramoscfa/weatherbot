@@ -5113,29 +5113,31 @@ scripted release checks.
 
 Settings — ladder (`roadmodel ladder --category coding --complexity medium`):
 
-|               |          | Cost                 | Balanced            | Quality            |
-| ------------- | -------- | -------------------- | ------------------- | ------------------ |
-| **Pick**      | Model    | **Gemini 3.8 Flash** | **Gemini 4 Carbon** | **Gemini 4 Argon** |
-|               | Platform | Antigravity          | Antigravity         | Antigravity        |
-|               | Level    | Medium               | Low                 | High               |
-|               | AA       | 39.8                 | ≈46.2               | 52.6               |
-|               | Price    | $1.99/1M             | $2.34/1M            | $6.13/1M           |
-| **Runner‑up** | Model    | **GPT-6.2 Sol**      | **Opus 5.5**        | **Opus 5.5**       |
-|               | Platform | Codex                | Claude Code         | Claude Code        |
-|               | Level    | Low                  | Medium              | High               |
-|               | AA       | ≈44.1                | 51.2                | 53.6               |
-|               | Price    | $2.20/1M             | $6.39/1M            | $6.76/1M           |
-| **Backup**    | Model    | **Sonnet 5.5**       | **GPT-6.2 Sol**     | **GPT-6.2 Sol**    |
-|               | Platform | Claude Code          | Codex               | Codex              |
-|               | Level    | Medium               | Medium              | High               |
-|               | AA       | 40.8                 | ≈49.8               | ≈52.2              |
-|               | Price    | $3.18/1M             | $2.36/1M            | $2.69/1M           |
+|               |          | Cost                 | Balanced          | Quality           |
+| ------------- | -------- | -------------------- | ----------------- | ----------------- |
+| **Pick**      | Model    | **GPT-6.2 Sol**      | **Opus 5.5**      | **Opus 5.5**      |
+|               | Platform | Codex                | Claude Code       | Claude Code       |
+|               | Level    | Medium               | Medium            | High              |
+|               | AA       | ≈49.8                | 51.2              | 53.6              |
+|               | Price    | $2.36/1M             | $6.39/1M          | $6.76/1M          |
+| **Runner‑up** | Model    | **Gemini 3.8 Flash** | **GPT-6.2 Sol**   | **Gemini 4 Neon** |
+|               | Platform | Antigravity          | Codex             | Antigravity       |
+|               | Level    | High                 | High              | High              |
+|               | AA       | 40.9                 | ≈52.2             | ≈54.9             |
+|               | Price    | $3.16/1M             | $2.69/1M          | $10.29/1M         |
+| **Backup**    | Model    | **Sonnet 5.5**       | **Gemini 4 Neon** | **GPT-6.3 Astra** |
+|               | Platform | Claude Code          | Antigravity       | Codex             |
+|               | Level    | High                 | Medium            | High              |
+|               | AA       | 46.8                 | ≈52.1             | ≈54.5             |
+|               | Price    | $3.40/1M             | $9.08/1M          | ≈$9.39/1M         |
 
 Ranked for coding, medium complexity. Price: list $ per 1M tokens (3 in : 1
 out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
 
 **Conversation:** New
+
+> Settings updated 2026-12-18 (rerank, roadmodel 0.2.131): Cost Pick was Gemini 3.8 Flash · Medium; Balanced Pick was Gemini 4 Carbon · Low; Quality Pick was Gemini 4 Argon · High; Cost Runner-up was GPT-6.2 Sol; Balanced Runner-up was Opus 5.5; Quality Runner-up was Opus 5.5; Balanced Backup was GPT-6.2 Sol; Quality Backup was GPT-6.2 Sol.
 
 > Settings updated 2026-11-28 (refresh): The Balanced Pick was Gemini 4 Hydrogen · Low, the Quality Pick was Opus 5.5 · High, and the Quality Runner-up was Gemini 4 Carbon · High. Re-ranked with roadmodel 0.2.119.
 
@@ -5147,12 +5149,13 @@ estimated from the model's measured levels or its previous version's.
 
 **Model rationale:** Step 8 is coding with a long-context secondary category. It adapts the
 Phase 8 verifier to the Phase 9 checks, tests, QA findings, CI matrix, and
-closure. It is medium complexity with an established template, output format,
-and nesting rule. The Balanced Pick fits this step best. Gemini 4 Carbon on
-Antigravity at Low fits the structured port and its cross-file validation.
-Gemini 3.8 Flash on Antigravity at Medium is the Cost Pick for mechanical
-checks. Gemini 4 Argon on Antigravity at High is the Quality Pick for deeper
-review of the verifier's release evidence and failure paths.
+closure. It is medium complexity and not novel, with an established template,
+output format, and nesting rule. On the step alone, the Balanced Pick fits
+best: Opus 5.5 on Claude Code at Medium balances the structured template port
+with cross-file release-evidence and verifier validation. GPT-6.2 Sol on Codex
+at Medium is the Cost Pick for lower token cost on the more mechanical checks.
+Opus 5.5 on Claude Code at High is the Quality Pick for deeper review of the
+verifier's release evidence, tagged reads, and failure paths.
 
 ```xml
 <task>
@@ -6017,7 +6020,7 @@ workflow above maps directly to the corresponding row below.
 | 5    | Release candidate (TestPyPI)   | Gemini 4 Carbon   | Complete — PR #136 |
 | 6    | LAN gate, yank and patch       | Opus 5.5       | Complete — PR #146 |
 | 7    | 2.0.0 on PyPI                  | Opus 5.5       | Complete — PR #152 |
-| 8    | QA + verify_phase09.py         | Gemini 4 Carbon   | Not started        |
+| 8    | QA + verify_phase09.py         | Opus 5.5       | Not started        |
 | V1   | What ships is tested           | CI             | --                 |
 | V2   | Release pipeline               | CI             | --                 |
 | V3   | LAN mode                       | CI             | --                 |
@@ -6122,16 +6125,17 @@ reasoning for the release gates. The Balanced Pick is Sonnet 5.5 on Claude
 Code at XHigh. The Cost Pick is Gemini 4 Carbon on Antigravity at Low.
 
 PROMPT: Step 8 — QA + verify_phase09.py
-MODEL: Gemini 4 Carbon
-BACKUP: GPT-6.2 Sol — Codex · Intelligence Medium
-PLATFORM: Antigravity
-EFFORT: Low
-THINKING: On
+MODEL: Opus 5.5
+BACKUP: Gemini 4 Neon — Antigravity · Effort Medium · Thinking On
+PLATFORM: Claude Code
+EFFORT: Medium
+ORCHESTRATION: None
 CONVERSATION: New
 RATIONALE: TASK: Adapt the Phase 8 verifier and confirm the final release evidence.
-The Balanced Pick fits best. Gemini 4 Carbon on Antigravity at Low suits
-the structured port. The Cost Pick is Gemini 3.8 Flash on Antigravity at
-Medium. The Quality Pick is Gemini 4 Argon on Antigravity at High.
+On the step alone, the Balanced Pick fits best: Opus 5.5 on Claude Code at
+Medium suits the structured port and cross-file validation. The Cost Pick is
+GPT-6.2 Sol on Codex at Medium. The Quality Pick is Opus 5.5 on Claude Code
+at High.
 ```
 
 ---
