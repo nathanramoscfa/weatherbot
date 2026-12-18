@@ -12,19 +12,19 @@ pull request whose merge commit `v2.0.0` tags links this document.
 | -- | -------------- | -------- | ----- | ----- |
 | 1  | Tested dependency set (`uv.lock` upgraded, pywinrt 4 with desktop toast, capped stable majors, Python 3.13 & 3.15 CI on Ubuntu and Windows, Dependabot PRs disposed) | PR #129 (`d852d51`, 2026-11-28): `winrt-runtime>=4.2.1,<5` and projections `>=4!10.0.28000.2957,<5!0`; desktop toast passed and seen by operator (2026-11-28 04:40 UTC); 4,147 tests passed on 3.13 and 3.15 (coverage 98.85%); CI 25/25 green on Ubuntu & Windows; `tests/test_dependency_policy.py` passes; Dependabot #8, #31, #47, #107/#128, #114 disposed; issue #79 closed | Step 1 | Complete |
 | 2  | Release pipeline, GitHub environments, tag ruleset, OIDC Trusted Publishers, and dry-run proof | Environments `testpypi` (`28869826909`) and `pypi` (`28869828511`) with required reviewer `nathanramoscfa`, self-review allowed, tag pattern `v*`; active tag ruleset `Protect release tags` (`28304687`) on `refs/tags/v*`; PyPI Owner (2FA), TestPyPI (2FA), and both Trusted Publishers confirmed by operator (2026-11-28); on commit `b5c25f7` (2026-11-28), the [release dry run](https://github.com/nathanramoscfa/weatherbot/actions/runs/46185441472) produced `dist` and `corpus` and passed all four built-wheel smokes (Ubuntu and Windows, Python 3.13 and 3.15). Publishing and GitHub Release creation were skipped. The [install canary](https://github.com/nathanramoscfa/weatherbot/actions/runs/46185445674) passed on both runners with PyPI still below its 2.0.0 install threshold. | Step 2 / Step 5 | Complete |
-| 3  | Personal-data scan of the repository tree with the operator's local denylist | Pending final pre-tag run of `uv run python scripts/check_personal_data.py --all` with the operator's local denylist | Step 7 | Open |
-| 4  | Personal-data scan of the built wheel and sdist (built into a temporary directory and extracted before scanning, bypassing the 64-member zip bound) | Pending final pre-tag build into a temporary directory, extraction, and scan with the operator's local denylist (plus CI rules via `scripts/check_dist.py`) | Step 7 | Open |
-| 5  | Gitleaks secret scan over the full Git history | Pending final pre-tag `gitleaks git --redact` scan over full history | Step 7 | Open |
-| 6  | Dependency audits (`pip-audit --strict` over `uv.lock`, `npm audit --audit-level=high --omit=dev`, bundled-licence check) | Step 1 baseline clean (PR #129; #79 closed by minimatch 11.0.9); dev-only advisory #121 (`picomatch <= 4.0.7`) is absent from the shipped wheel; pending final pre-tag audit in Step 7 | Step 7 | Open |
-| 7  | Every disclaimer surface tied to the test that proves it | CLI first run and JSON in [test_commands.py](../tests/cli/test_commands.py), packaged text in [test_documents.py](../tests/cli/test_documents.py), dashboard footer and full text in [settings-tabs.spec.ts](../frontend/e2e/settings-tabs.spec.ts), exported HTML in [report.spec.ts](../frontend/e2e/report.spec.ts). Final release audit remains in Step 7. | Step 4 / Step 7 | In progress |
+| 3  | Personal-data scan of the repository tree with the operator's local denylist | `uv run python scripts/check_personal_data.py --all` with the operator's local denylist (32 entries, never printed; `--self-test` R1 to R4 pass) on the version pull request's tree: clean, exit 0. [Final readiness audit](#final-readiness-audit) | Step 7 | Complete |
+| 4  | Personal-data scan of the built wheel and sdist (built into a temporary directory and extracted before scanning, bypassing the 64-member zip bound) | `2.0.0` built from the version pull request's tree into a temporary directory and checked by `scripts/check_dist.py --version 2.0.0 --with-denylist`: allowlist clean, zero denylist matches across 188 wheel entries and 173 sdist files, exit 0. The release run's own `dist` is scanned the same way before the operator approves `pypi`. [Final readiness audit](#final-readiness-audit) | Step 7 | Complete |
+| 5  | Gitleaks secret scan over the full Git history | `gitleaks git --redact` (8.30.1) over all 134 commits on every ref: no leaks, exit 0. [Final readiness audit](#final-readiness-audit) | Step 7 | Complete |
+| 6  | Dependency audits (`pip-audit --strict` over `uv.lock`, `npm audit --audit-level=high --omit=dev`, bundled-licence check) | `scripts/audit_deps.py` (`pip-audit --strict` over every locked group): no known vulnerabilities. `npm audit --audit-level=high --omit=dev`: 0 vulnerabilities. `licenses:check`: 49 bundled packages on the allowlist. Development-only advisories, none in the wheel: #121 (`picomatch` 4.0.7; GitHub withdrew the advisory on 2026-11-18; closed), `cross-spawn` (fixed by #145), `minimatch` (fixed by #140), and `semver` 6.3.1 (#151, 2.0.x). [Final readiness audit](#final-readiness-audit) | Step 7 | Complete |
+| 7  | Every disclaimer surface tied to the test that proves it | Each surface and its test is listed under [Disclaimer surfaces](#disclaimer-surfaces). The Python and Vitest tests passed locally (77 and 13), and the two Playwright specs passed in `main`'s `browser` job. | Step 4 / Step 7 | Complete |
 | 8  | Documentation complete | [PyPI README](../README.md), [user guide](GUIDE.md), [configuration reference](CONFIGURATION.md), [always-on setup](ALWAYS-ON.md), [troubleshooting](TROUBLESHOOTING.md), [migration](MIGRATING.md), [AI](AI.md), [alert ladder](ALERT-LADDER.md), [data sources](DATA_SOURCES.md), [notifications](NOTIFICATIONS.md), [LAN](LAN.md), [security](../SECURITY.md), [contributing](../CONTRIBUTING.md), and [six screenshots](images/). [test_docs.py](../tests/test_docs.py) checks README pins and text, relative links, Typer command coverage, settings and variables, and the PNG size budget. [test_export_config_reference.py](../tests/scripts/test_export_config_reference.py) proves check mode detects stale output and writes nothing. | Step 4 | Complete |
-| 9  | Every external source re-verified live by `live-smoke.yml` within 7 days of the `v2.0.0` tag | Pending `live-smoke.yml` run URL and date within 7 days of tag | Step 7 | Open |
-| 10 | Synthetic demonstration scenarios (`AL802026`, `Hurricane Demo`) and test fixtures confirmed absent from both wheel and sdist | Automated gate added in `scripts/check_dist.py` (Step 2); pending final pre-tag verification on `2.0.0` artifacts | Step 7 | Open |
-| 11 | Release candidate `2.0.0rc1` published to TestPyPI, post-publish smokes green on both runners, and soaked >= 24 hours on the operator's service (`doctor` passing, no stale heartbeat) | Published on TestPyPI. All four post-publish installs passed. During the first 24 hours on the service, all 24 hourly fallback checks found the monitor healthy. [Soak and doctor results](#release-candidate-200rc1) | Steps 5–7 | Complete |
-| 12 | LAN mode readiness gate (first non-loopback bind on operator's home network, phone loading dashboard & live updates via token prompt, refusals verified, startup warning logged, `doctor` web check green, `docs/LAN.md` marked supported) | Passed on `2026-12-13` with the fixed local `2.0.0rc2` wheel (`b1620837...`); `docs/LAN.md` marked supported; repeat verification on the published `2.0.0rc2` wheel runs after TestPyPI upload. [LAN mode readiness gate](#lan-mode-readiness-gate) | Step 6 | In progress |
-| 13 | Rollback rehearsal (yank `2.0.0rc1` on TestPyPI, publish `2.0.0rc2` patch, roll operator service back and forward, every stage duration recorded) | Pending Step 6 rehearsal and measured durations | Step 6 | Open |
-| 14 | Open issues and pull requests dispositioned | Pending final Step 7 inventory (tracking open issues #33, #95, #121, #125 and stale PR #120) | Step 7 | Open |
-| 15 | Post-release install health signal (`install-canary.yml` armed and proved; GitHub 60-day schedule-inactivity disable limit documented in `docs/RELEASING.md`) | Workflow added in Step 2; armed and proved with real + simulated-failure runs after `2.0.0` publishes | Step 7 | Open |
+| 9  | Every external source re-verified live by `live-smoke.yml` within 7 days of the `v2.0.0` tag | [live-smoke run on `main`](https://github.com/nathanramoscfa/weatherbot/actions/runs/49821708919) (`b52676e`, 2026-12-16): 19 passed, 2 skipped (no active storm, so no live arrival-time pair or TCP to read). 18 of the 19 register rows carry `Verified` 2026-12-16 in [DATA_SOURCES.md](DATA_SOURCES.md); `nhc-gis-archive`, the replay corpus's static source, is not a live source. The tag is due by 2026-12-23. | Step 7 | Complete |
+| 10 | Synthetic demonstration scenarios (`AL802026`, `Hurricane Demo`) and test fixtures confirmed absent from both wheel and sdist | `scripts/check_dist.py` refuses `tests/` and `scripts/` in the wheel, requires the sdist's exact top level (`PKG-INFO`, `pyproject.toml`, `pyproject.toml.orig`, `README.md`, `LICENSE`, `DISCLAIMER.md`, `src`), and refuses both synthetic markers. Published `2.0.0rc2` (re-downloaded, digests matching) and local `2.0.0`: allowlist clean, no `tests/` or `scripts/` member, zero marker hits. [Final readiness audit](#final-readiness-audit) | Step 7 | Complete |
+| 11 | Release candidate `2.0.0rc1` published to TestPyPI, post-publish smokes green on both runners, and soaked >= 24 hours on the operator's service (`doctor` passing, no stale heartbeat) | rc1: published on TestPyPI, all four post-publish installs passed, and soaked for more than 64 hours. [Soak and doctor results](#release-candidate-200rc1). rc2: one service process ran for 53.7 hours (54 healthy hourly fallback checks, zero stale heartbeats, `doctor` 11/11). [Soak end](#soak-end-200rc2) | Steps 5–7 | Complete |
+| 12 | LAN mode readiness gate (first non-loopback bind on operator's home network, phone loading dashboard & live updates via token prompt, refusals verified, startup warning logged, `doctor` web check green, `docs/LAN.md` marked supported) | Passed on `2026-12-13` with the fixed local `2.0.0rc2` wheel (`b1620837...`); `docs/LAN.md` marked supported. Repeated on `2026-12-15` with the published `2.0.0rc2` wheel (`49bb3a64...`), then LAN mode turned off as chosen. [LAN mode readiness gate](#lan-mode-readiness-gate) | Step 6 | Complete |
+| 13 | Rollback rehearsal (yank `2.0.0rc1` on TestPyPI, publish `2.0.0rc2` patch, roll operator service back and forward, every stage duration recorded) | rc1 yanked and rc2 published through the release pipeline: 3 min 05 s of pipeline time from tag to the last post-publish smoke. Service rollback to rc1 took 43.2 s and roll-forward to rc2 took 44.5 s, with the database at `0010` throughout. [Yank and patch](#release-candidate-200rc2-and-the-yank-and-patch-rehearsal), [service rollback](#service-rollback-and-roll-forward) | Step 6 | Complete |
+| 14 | Open issues and pull requests dispositioned | Each of the four open issues and seven open pull requests found on 2026-12-16 has a disposition, chosen by the operator. [Dispositions](#dispositions) | Step 7 | Complete |
+| 15 | Post-release install health signal (`install-canary.yml` armed and proved; GitHub 60-day schedule-inactivity disable limit documented in `docs/RELEASING.md`) | Armed: the workflow is active. Its Step 2 dispatch and three weekly scheduled runs passed while PyPI was below 2.0.0. The 60-day inactivity limit and the re-enable commands are in [RELEASING.md](RELEASING.md#weekly-install-canary). Proving it needs 2.0.0 on PyPI: after the upload, Step 7 runs one dispatch that installs 2.0.0 and one with `simulate_failure` whose email the operator confirms, and Step 8 records both. | Step 7 / Step 8 | Armed; proof after upload |
 
 ## Release candidate 2.0.0rc1
 
@@ -132,12 +132,175 @@ User environment (never typed into chat, commands, files, or logs):
   machine after Step 6 completes (selected on `2026-12-13` with operator
   delegation): **LAN mode off** (`[web] lan = false`, `lan_address` removed),
   `Weatherbot LAN` firewall rule removed, and the home adapter reverted to
-  `Public`. Repeat LAN verification on the published `2.0.0rc2` wheel runs after
-  TestPyPI publication before switching LAN mode off.
+  `Public`.
+- **Repeat on the published `2.0.0rc2` wheel (`49bb3a64...`, 2026-12-15):** when
+  DHCP had moved the adapter to a new address, the LAN socket could not bind.
+  `serve` reported `LAN socket could not bind (OSError)` while loopback and the
+  monitor stayed healthy. After `lan_address` was updated, the service started
+  in 10.3 s. `/api/health` reported `2.0.0rc2`, `lan.listening: true`, database
+  revision `0010`, and `stale: false`. The startup warning was in
+  `weatherbot.log` with neither the address nor the token.
+  `doctor --offline --json` passed `web`, naming LAN mode: 11/11 with the uv
+  launcher first on `PATH` and 10/11 on the ordinary `PATH`. The plain-HTTP
+  cookie write returned `204` from `POST /api/session`, `200` from
+  `GET /api/health`, and `204` from `DELETE /api/session` with `Origin`. The six
+  ordered probes answered `200`, `200`, `401`, `400`, `200`, and `[401x5, 429]`
+  with `Retry-After: 300`, while loopback kept answering `200`. LAN mode was then
+  turned off as chosen.
+
+## Release candidate 2.0.0rc2 and the yank-and-patch rehearsal
+
+The annotated tag `v2.0.0rc2` points to PR #146's squash commit `dc5d729`
+(`dc5d729953c13a05ab6bf6f53b7f712c7c2ce10b`). Its
+[release run](https://github.com/nathanramoscfa/weatherbot/actions/runs/49212651698)
+passed `build`, all four `smoke-built`, `publish-testpypi`, all four
+`smoke-published`, and `github-release`; `publish-pypi` was skipped, as it is
+for a candidate. [GitHub pre-release](https://github.com/nathanramoscfa/weatherbot/releases/tag/v2.0.0rc2)
+
+Before the operator approved the upload, `scripts/check_dist.py --version
+2.0.0rc2 --with-denylist` found zero matches across the downloaded wheel (188
+zip entries) and source archive (173 files). The build log, the downloaded
+`dist`, TestPyPI's JSON, TestPyPI's PEP 740 provenance (`GitHub` /
+`nathanramoscfa/weatherbot` / `release.yml` / `testpypi`), and the GitHub
+pre-release assets agreed on these digests:
+
+| File | Bytes | SHA-256 |
+| --- | --- | --- |
+| Wheel | 864,571 | `49bb3a643cb4dfd1c27853650694fd61873061704b2da91d1a8eabeff3390fb8` |
+| Source archive | 781,568 | `14acd0bc2f31ebe85f764a74eca9fd92ec7b3a08fad2dbe1b571a7a717250a3a` |
+| `weatherbot-replay-corpus-2.0.0rc2.zip` | 6,653,527 | `92e57175473c97f709d91a671eebab3c4d48e2cb3fe3f1a75247851e5129678a` (matches its `.sha256`) |
+
+Yank-and-patch timings (UTC, one clock):
+
+| Mark | Event | Time |
+| --- | --- | --- |
+| `t0` | `2.0.0rc1` yank verified on TestPyPI, reason "Rehearsal of the yank-and-patch runbook" | 2026-12-14T04:29:22Z |
+| `t1` | `v2.0.0rc2` pushed (`build` 20 s, `smoke-built` 4/4 in 72 s) | 2026-12-14T04:29:27Z |
+| — | `publish-testpypi` (21 s) after the operator's approval in GitHub | — |
+| `t2` | All four `smoke-published` green (67 s; `github-release` 15 s after) | 2026-12-14T15:17:33Z |
+
+Pipeline time from `t1` to `t2`, without the 10 h 44 min 57 s the `testpypi`
+gate waited overnight for the operator: **3 min 05 s (185 s)**, or 3 min 23 s
+with `github-release`. Wall-clock time from `t0` to `t2`: 10 h 48 min 11 s.
+
+PEP 592 behaved as documented in fresh Python 3.13 virtual environments:
+`pip install --no-deps --index-url https://test.pypi.org/simple/
+weatherbot==2.0.0rc1` installed the yanked rc1 and printed the yank reason
+(exit 0); `pip install --no-deps --pre --index-url https://test.pypi.org/simple/
+"weatherbot<2.0.0rc2"` ignored it and found no match (exit 1); and an unpinned
+`--pre weatherbot` installed `2.0.0rc2` (exit 0).
+
+## Service rollback and roll-forward
+
+Timed on the operator's service on 2026-12-15 with the uv tool's Python 3.15.0,
+the database at `0010` throughout, and no migration. LAN mode was turned off in
+`weatherbot.toml` before rc1 started, because the published rc1 writes the LAN
+address in its startup warning.
+
+| Change | Window (UTC) | Duration | Read back |
+| --- | --- | --- | --- |
+| Install published `2.0.0rc2` | 22:46:19–22:47:35 | 75.7 s (60 s of it waited on an address DHCP had moved; a clean restart took 10.3 s) | — |
+| Roll back to `2.0.0rc1` (`9b26e182...`, loopback only) | 22:50:35–22:51:19 | **43.2 s** | `/api/health` `2.0.0rc1`, `ui.present: true`, `0010`, `stale: false`, `lan.enabled: false`; `doctor` 11/11 uv-first, 10/11 ordinary |
+| Roll forward to `2.0.0rc2` (`49bb3a64...`, loopback only) | 22:51:40–22:52:25 | **44.5 s** | `/api/health` `2.0.0rc2`, `ui.present: true`, `0010`, `stale: false`, `lan.enabled: false`; `doctor` 11/11 uv-first, 10/11 ordinary |
+
+## Soak end (2.0.0rc2)
+
+The roll-forward's process started at 2026-12-15T22:52:06Z and was still
+serving at 2026-12-18T04:36:07Z, 53.7 hours later. At that point `/api/health`
+reported `2.0.0rc2`, `ui.present: true`, revision `0010` current,
+`corpus: true`, `lan.enabled: false`, `stale: false`, all 13 heartbeats
+fresh, and the scheduler's last success four minutes earlier.
+`doctor --offline --json` passed 11/11 (exit 0) with the uv launcher first on
+`PATH`. On the ordinary `PATH`, only `path` fails, because the retired Python
+3.11 launcher still resolves first, as at every earlier readback. The service
+log, read as counts only, shows 54 consecutive healthy hourly fallback checks
+from 23:25Z on December 15 to 04:25Z on December 18, and no stale-monitor or
+degraded-source alarm.
+
+## Final readiness audit
+
+Run on 2026-12-16 and 2026-12-18 on the branch `feature/phase09-step7-release`,
+whose tree the `v2.0.0` tag will build:
+
+- **Gitleaks:** `gitleaks git --redact` 8.30.1 over all 134 commits on every
+  ref found no leaks (exit 0).
+- **Repository tree:** `uv run python scripts/check_personal_data.py --all`,
+  with the operator's local denylist (32 entries), was clean (exit 0). The
+  `--self-test` rules R1 to R4 passed. No value is printed by either.
+- **Built files:** `2.0.0` was built into a temporary directory
+  (`npm --prefix frontend run build`, then `uv build --out-dir`), and
+  `scripts/check_dist.py --version 2.0.0 --with-denylist` passed (exit 0):
+  wheel 864,529 bytes with 188 entries, sdist 781,468 bytes with 173 files,
+  zero denylist matches, zero synthetic markers, no `tests/` or `scripts/`.
+  A rebuild after #145 and #140 merged produced byte-identical files (wheel
+  `b45bfe1e184797053e096323bc6b201642d23e9ded1c574aaf5e099e5b991e79`, sdist
+  `8053e1c9fa2240c77a8b46f64f03d8a41dd8b3cdd1b1c7e147a8d83bf72a10b6`), so the
+  two development-only lock updates change nothing that ships. The release run
+  builds its own files, which are scanned the same way, and whose digests are
+  matched to the build log before the operator approves `pypi`.
+- **Published rc2 files:** `v2.0.0rc2`'s wheel and sdist were downloaded again
+  from the GitHub pre-release. Their SHA-256 matched the table above, and
+  `check_dist.py --version 2.0.0rc2 --with-denylist` was clean (exit 0), with
+  no `tests/`, `scripts/`, fixture, recording, or synthetic-marker member.
+- **Python audit:** `uv run python scripts/audit_deps.py` (`pip-audit --strict`
+  over every locked group, hashed, without installing) found no known
+  vulnerabilities.
+- **Frontend audit:** `npm --prefix frontend audit --audit-level=high
+  --omit=dev` found 0 vulnerabilities, and `npm --prefix frontend run
+  licenses:check` verified the 49 bundled packages. The full audit, development
+  tooling included, named four development-only advisories:
+  - `picomatch` 4.0.7: GitHub withdrew GHSA-fc5q-39xc-vjpf on 2026-11-18, and
+    #121 is closed.
+  - `cross-spawn` 7.0.6, critical, on Windows only: fixed by Dependabot #145,
+    merged as `4e6e6cb`.
+  - `minimatch` 11.0.9, low: fixed by Dependabot #140.
+  - `semver` 6.3.1, moderate, published 2026-12-15: #151, for 2.0.x.
+
+  None is in the wheel, which holds no Node package source.
+- **Live sources:** [live-smoke](https://github.com/nathanramoscfa/weatherbot/actions/runs/49821708919)
+  on `main` (`b52676e`) passed with 19 tests passed and 2 skipped. The skips
+  are the active storm's arrival-time pair and its TCP, which need an active
+  storm. The archived arrival-time pair was fetched live and parsed. The run
+  covered every live register source (18 of 19 rows), so each of those rows
+  now reads `Verified` 2026-12-16.
+
+## Disclaimer surfaces
+
+| Surface | Test that proves it |
+| --- | --- |
+| The CLI's first run | `tests/cli/test_commands.py::test_the_first_command_shows_the_disclaimer_once_and_records_the_time` |
+| Every read command: text ends with the notice; every `--json` document carries `disclaimer` | `tests/cli/test_commands.py` (`locations` round trip, `fetch`, `storms`, `alerts`, `doctor`, and `test_under_json_the_disclaimer_goes_to_standard_error`), `tests/cli/test_status.py::test_status_json_holds_each_location_and_validates_against_its_schema` |
+| The web footer on every page, every assessment view included, and its link to the full text | `frontend/src/app/AppShell.test.tsx` ("renders the eight routes … and footer notice"), `frontend/src/pages/Settings.test.tsx` (the full disclaimer), `frontend/e2e/settings-tabs.spec.ts` (the footer's link while open), `tests/web/test_web_app.py::test_health_endpoint_reports_process_database_scheduler_and_heartbeats` (`notice`) |
+| The report | `tests/services/test_report_render.py::test_render_report_covers_every_alert_level_and_contains_no_forbidden_tags`, `tests/web/test_api_report.py`, `frontend/e2e/report.spec.ts` (`report-notice` offline) |
+| `README.md` | `tests/test_docs.py::test_readme_keeps_its_pinned_needles` (`DISCLAIMER.md`) |
+| `DISCLAIMER.md` in the wheel and the sdist | `scripts/check_dist.py`'s required members (`weatherbot/DISCLAIMER.md`, sdist `DISCLAIMER.md`), `tests/scripts/test_check_dist.py`, `tests/cli/test_documents.py::test_the_packaged_disclaimer_is_the_repositorys_byte_for_byte` |
+
+## Dispositions
+
+The operator chose these on 2026-12-16 for everything open that day.
+
+| Item | Disposition |
+| --- | --- |
+| Issue #33, surge and extreme-wind products on the ladder | Open for 2.x: a ladder question, and 2.0.0 changes no rule (Phase 9 Decision 1). |
+| Issue #95, conditional tile proxy | Open: its condition has not arisen. `test_osm_referer_live` passed in the live smoke on 2026-12-16. |
+| Issue #121, `picomatch` development advisory | Closed: GitHub withdrew the advisory on 2026-11-18, and the package is development-only. |
+| Issue #125, Settings `id="ai"` scroll race | Open for 2.0.x: latent, and `main`'s `browser` job is green. |
+| PR #120, stale roadmap refresh | Closed: superseded by each later step's kit and ladder refresh. |
+| PR #145, `cross-spawn` 7.1.2 (development only) | Merged before the release (`4e6e6cb`). |
+| PR #140, `minimatch` 11.0.10 (development only) | Merged before the release. |
+| PR #141, workflow actions (`setup-uv` 10.4.2, `setup-node` 7.2.0) | Deferred to 2.0.x: it is red, and it would move `release.yml`'s rehearsed pins. |
+| PR #144, `uv_build` floor `>=0.13.15` | Deferred to 2.0.x: the release build already resolves the newest 0.13.x. |
+| PR #148, npm minor and patch group | Deferred to 2.0.x: it changes the shipped dashboard's packages after the rc2 soak. |
+| PR #149, Python minor and patch group | Deferred to 2.0.x: it is red. Fresh installs already take these versions, and the release's `smoke-built` installs the newest dependencies. |
+| Issue #151, `semver` development advisory (opened 2026-12-16) | Open for 2.0.x: development-only, absent from the wheel. |
 
 ## Operator sign-off
 
-- **Status:** Pending Step 7 readiness review.
-- **Approved by:** _TBD (Step 7)_
-- **Date:** _TBD (Step 7)_
-- **Tagging PR:** _TBD (Step 7)_
+- **Status:** Signed. The operator reviewed this record's summary in Phase 9
+  Step 7 and approved it for the `2.0.0` release before the version pull request
+  opened. Rows 1 to 14 are complete. Row 15's canary proof follows the PyPI
+  upload by design, and Step 8 records it.
+- **Approved by:** `nathanramoscfa`, the operator and sole maintainer
+- **Date:** 2026-12-18
+- **Tagging PR:** the Phase 9 Step 7 version pull request (`chore(release):
+  Weatherbot 2.0.0`), whose merge commit `v2.0.0` tags after the operator's yes

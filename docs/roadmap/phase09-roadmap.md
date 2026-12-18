@@ -4604,6 +4604,8 @@ Ranked for agentic, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
 
+> Ran 2026-12-16 to 2026-12-18: Quality Pick — Opus 5.5 · XHigh.
+
 **Conversation:** New
 
 > Settings updated 2026-11-28 (refresh): The Cost Pick was Gemini 4 Hydrogen · Medium. The Cost, Balanced, and Quality Runner-ups were Sonnet 5.5 · High, Gemini 4 Hydrogen · High, and Gemini 4 Neon · XHigh, respectively. The Cost Backup was GPT-6.2 Sol · Medium and the Quality Backup was GPT-6.2 Astra · XHigh. Re-ranked with roadmodel 0.2.119.

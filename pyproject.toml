@@ -5,7 +5,7 @@ build-backend = "uv_build"
 
 [project]
 name = "weatherbot"
-version = "2.0.0rc2"
+version = "2.0.0"
 description = "A personal hurricane-threat monitor built on official NHC and NWS products; informational only, never a substitute for official guidance."
 readme = "README.md"
 license = "MIT"
@@ -14,7 +14,7 @@ authors = [{ name = "Nathan Ramos", email = "nathanramoscfa@gmail.com" }]
 maintainers = [{ name = "Nathan Ramos", email = "nathanramoscfa@gmail.com" }]
 requires-python = ">=3.13"
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
     "Intended Audience :: End Users/Desktop",
     "Natural Language :: English",
