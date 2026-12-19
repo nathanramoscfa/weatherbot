@@ -1,6 +1,6 @@
 # Weatherbot — Roadmap to the Second Draft: a CLI and a Local Web App
 
-> **Status:** Phase 9 Complete — 2026-12-18; PR #156; v2.0.0; phase09-roadmap.md. Weatherbot 2.0.0 is released on PyPI; the roadmap is complete.
+> **Status:** Phase 9 Complete — 2026-12-19; PR #156; v2.0.0; phase09-roadmap.md. Weatherbot 2.0.0 is released on PyPI; the roadmap is complete.
 > **Owner:** Nathan Ramos, sole maintainer and sole user
 > **Audience:** Maintainer and the AI coding agents that write the phase
 > roadmaps and execute their steps; public, because the repository is
@@ -1382,7 +1382,7 @@ build the operator has not approved (`phase08-roadmap.md`, Decisions 17 and 19).
 
 ### Phase 9 — Release 2.0 ✅
 
-**Status:** Complete — 2026-12-18; PR #156; v2.0.0; phase09-roadmap.md
+**Status:** Complete — 2026-12-19; PR #156; v2.0.0; phase09-roadmap.md
 
 **Goal:** Weatherbot 2.0.0 on PyPI with complete documentation, a
 verified fresh-install experience on Windows and Ubuntu, an always-on

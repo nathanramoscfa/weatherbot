@@ -75,7 +75,7 @@ This ledger records every judgement call, surfaced defect, triage class, prevent
   - **Intermittent `Dashboard.test.tsx` Vitest teardown race on `ci.yml` run `50414532668` attempt 1 (Implementation bug — test race, non-blocking):** `handleEvacuationToggle` in `frontend/src/pages/Dashboard.tsx:212` called `setEvacPendingName(null)` in `finally` after jsdom tore down `window`, failing the `frontend` job on `bc4bc54` despite `160/160` tests passing; `gh run rerun 50414532668 --failed` passed on attempt 2. Because Step 8 ships no code changes after `v2.0.0`, tracked as GitHub issue #155 (`https://github.com/nathanramoscfa/weatherbot/issues/155`) for the `2.0.x` line.
   - **Phase 7 `V2.5` operator location floor (`scripts/verify_phase07.py`, Spec rot / upstream gap):** `phase07-roadmap.md` V2.5 specifies *"The operator's service holds a location, at head"* (`>= 1`), while `scripts/verify_phase07.py` checked `MIN_OPERATOR_LOCATIONS = 2`, failing when the operator's running `2.0.0` service watched 1 location at DB head `0010`. Fixed in `scripts/verify_phase07.py` (`MIN_OPERATOR_LOCATIONS = 1`, zero shipped code or check-count changes).
   - **Stochastic `chat-ladder` `(Withheld, level)` in `eval_ai.py --live` (`src/weatherbot/services/ai/validate.py`, Implementation bug — `2.0.x`):** General ladder-explanation sentences from live Claude Sonnet 5.5 (e.g., *"the next step is Level 2"*) intermittently trigger `_ASSERTED_PATTERNS[0]` in `current_level_asserted` while both landmarks are at Level 1. Tracked as GitHub issue #157 (`https://github.com/nathanramoscfa/weatherbot/issues/157`) for `2.0.x` (no shipped `src/` changes in Step 8); added one live retry on non-injection `(Withheld, level)` chat turns in unshipped `scripts/eval_ai.py` (never retrying `chat-injection`, counting all token usage).
-- **Disposition:** Closed in this step's PR (`feature/phase09-step8-verify`).
+- **Disposition:** Closed in PR #156 (`feature/phase09-step8-verify`, `2026-12-19`).
 
 ## Release 2.0.0 evidence
 
@@ -96,8 +96,12 @@ This ledger records every judgement call, surfaced defect, triage class, prevent
 ## Nested post-verification sweep duration
 
 - `scripts/verify_phase09.py --post` nests `uv run python scripts/verify_phase08.py --post` (`98` checks), which in turn nests Phases 7 (`107`), 6 (`79`, including `eval_ai.py --live`), 5 (`85`), 4 (`80`, including desktop toasts, Task Scheduler probe, and `simulate_advisory.py`), 3 (`80`), 2 (`73`), and 1 (`75`).
-- **Measured nested `verify_phase08.py --post` duration on the operator's Windows 11 machine:** Pending live `--post` run on this branch (to be updated before merge with the exact measured seconds and `>= 1.5x` timeout verification).
-- **Nested timeout setting:** `NESTED_SWEEP_TIMEOUT_SECONDS = 18000` (`5 hours`; verified `>= 1.5x` the measured duration once `--post` completes).
+- **Clean `--post` sweep receipt (`2026-12-19`, commit `a13fa36`, PR #156):**
+  - `verify_phase09.py --post`: **88/88 PASS** (`0` failed, `0` skipped) in `9,561.3 s` (`2 h 39 m 21 s` wall clock).
+  - Nested `verify_phase08.py --post`: **98/98 PASS** (`0` failed, `0` skipped) in **`8,812.7 s`** (`2 h 26 m 53 s`).
+  - Inner nested totals (all `0` failed, `0` skipped): Phase 7 `107/107` (`7,167.5 s`), Phase 6 `79/79` (`5,737.2 s`), Phase 5 `85/85` (`4,147.2 s`), Phase 4 `80/80` (`2,751.7 s`), Phase 3 `80/80`, Phase 2 `73/73`, Phase 1 `75/75`.
+  - Earlier diagnostic `--post` run on `dfa8ac3` (`2026-12-18`, 87/88 before the Phase 7 `V2.5` and `eval_ai.py` fixes): nested `verify_phase08.py --post` ran `10,391.3 s`.
+- **Nested timeout setting:** `NESTED_SWEEP_TIMEOUT_SECONDS = 18000` (`5 hours`), which is `2.04×` the clean measured `8,812.7 s` duration (`1.73×` the earlier `10,391.3 s` run) and comfortably above the `>= 1.5×` floor (`13,219.1 s`).
 
 ## Exact vs. growth-proof Phase 9 checks for 2.0.x
 
