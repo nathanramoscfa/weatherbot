@@ -1619,14 +1619,14 @@ wheels = [
 
 [[package]]
 name = "roadmodel"
-version = "0.2.131"
+version = "0.2.134"
 source = { registry = "https://pkgs.safetycli.com/repository/nr-capital-management/pypi/simple/" }
 dependencies = [
     { name = "click" },
 ]
-sdist = { url = "https://pkgs.safetycli.com/package/nr-capital-management/pypi/packages/20/fe/95aa7cfa3910678c4b189d3eb23d85d4d8f3eaf9182721166e6f9504db57/roadmodel-0.2.131.tar.gz", hash = "sha256:d955c79061f50149804b62cb5428b266494272ea9a2f8f66998eaa57ece07c8d", size = 640096, upload-time = "2026-12-16T06:10:09.891Z" }
+sdist = { url = "https://pkgs.safetycli.com/package/nr-capital-management/pypi/packages/94/38/da5997db23f657deaf8a45fc07a6dee4620e46e48a8a911964cf3dd55cf9/roadmodel-0.2.134.tar.gz", hash = "sha256:5efcd3c2966b3d04c42dec9bcf7c2d3f8b42518fe966a119471606b9877e55eb", size = 641162, upload-time = "2026-12-19T03:27:25.425Z" }
 wheels = [
-    { url = "https://pkgs.safetycli.com/package/nr-capital-management/pypi/packages/be/13/635fcc8df616a361ca1871c135b3ef654862948efae3a28e1a5c73d6d422/roadmodel-0.2.131-py3-none-any.whl", hash = "sha256:260cf702ef19f48f2a3906af3cc3f6edc4f131418a1935d1dbcba829d22ee134", size = 451940, upload-time = "2026-12-16T06:10:06.517Z" },
+    { url = "https://pkgs.safetycli.com/package/nr-capital-management/pypi/packages/16/e9/6546888081b1cb1b84d518c1934603741704097fea7f031b6f83034ee792/roadmodel-0.2.134-py3-none-any.whl", hash = "sha256:1deca726f1d5cf1218312b7402e905fafaf6ebf5e45d1941afa196cb2ba297f0", size = 452773, upload-time = "2026-12-19T03:27:23.683Z" },
 ]
 
 [[package]]

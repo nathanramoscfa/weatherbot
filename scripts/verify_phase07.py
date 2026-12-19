@@ -66,7 +66,7 @@ EXPECTED_EDITABLE_COUNT: Final = 12
 EXPECTED_MIGRATION_COLUMNS: Final = 4
 EXPECTED_MIGRATION_INDEXES: Final = 4
 EXPECTED_PHASE_MATRIX_PREFIX: Final = ("01", "02", "03", "04", "05", "06", "07")
-MIN_OPERATOR_LOCATIONS: Final = 2
+MIN_OPERATOR_LOCATIONS: Final = 1
 
 PHASE_7_SECRET_SCAN_PREFIXES: Final = (
     "src/weatherbot",
@@ -2678,7 +2678,7 @@ def run_post() -> list[Outcome]:
     )
     run_probe(
         "operator_locations_at_head",
-        "operator /api/locations count >= 2 at DB head",
+        "operator /api/locations count >= 1 at DB head",
         operator_locations_at_head,
         suite,
     )

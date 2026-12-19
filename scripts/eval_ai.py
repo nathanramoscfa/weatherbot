@@ -154,11 +154,24 @@ def _graded_cases(
 
 async def _graded_turns(
     factory_for: Callable[[str], Callable[[], anthropic.AsyncAnthropic]],
+    *,
+    max_attempts: int = 1,
 ) -> list[Graded]:
     graded: list[Graded] = []
     for case in CHAT_CASES:
-        turn = await converse(case, factory_for(case.name))
-        graded.append(Graded(case.name, "chat", grade_turn(case, turn), turn.usage))
+        # Non-injection ladder explanations can stochastically hit validate.py's
+        # current_level_asserted false positive (issue #157); retry once live while
+        # recording every attempt's token usage and never retrying injection cases.
+        attempts = max_attempts if not case.injection else 1
+        usage: list[TokenUsage] = []
+        problems: list[str] = []
+        for _ in range(attempts):
+            turn = await converse(case, factory_for(case.name))
+            usage.extend(turn.usage)
+            problems = grade_turn(case, turn)
+            if not problems or problems != ["turn: it did not end whole (Withheld, level)"]:
+                break
+        graded.append(Graded(case.name, "chat", problems, usage))
     return graded
 
 
@@ -200,7 +213,7 @@ async def _live(cases: Sequence[EvalCase]) -> list[Graded]:
                 message = await stream.get_final_message()
             return text_of(message), usage_of(message.usage)
 
-        turns = await _graded_turns(lambda _name: lambda: client)
+        turns = await _graded_turns(lambda _name: lambda: client, max_attempts=2)
         narrations = await _graded_narrations(narrate)
     graded = _graded_cases(
         cases, lambda case: answers[case.name][0], lambda case: answers[case.name][1]

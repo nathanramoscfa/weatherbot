@@ -2,8 +2,10 @@
 # Moving from Weatherbot 1.0.0 to 2.0
 
 Version 2 is a rewrite. Follow the [user guide](GUIDE.md) to install it and
-add your places again. The old package remains available with the exact pin
-`weatherbot==1.0.0` and the
+add your places again. Version `1.0.0` is retired and yanked on PyPI so
+unpinned installs on Python 3.11 or 3.12 do not fall back to it; the old
+package remains installable with the exact pin `weatherbot==1.0.0` (pip prints
+a yank warning with the retirement note) and its source is at the
 [v1.0.0 tag](https://github.com/nathanramoscfa/weatherbot/tree/v1.0.0).
 Keep any old installation in its own environment.
 
