@@ -276,6 +276,7 @@ the two agree.
 | grok-4.7              | $2.00 | $6.00  | $7.57      | Low          | Low          | ✓      |
 | gpt-6.2-sol           | $2.00 | $10.00 | $6.27      | Low          | Low          | ✓      |
 | glm-5.3               | $1.40 | $4.40  | $4.68      | Low          | Low          | ✓      |
+| gemini-helium         | $1.50 | $7.50  | $4.12      | Low          | Low          | ✓      |
 | muse-spark-1.3        | $1.25 | $4.25  | $3.60      | Low          | Low          | ✓      |
 | gemini-3.8-flash      | $0.75 | $3.75  | $3.16      | Low          | Low          | ✓      |
 | gpt-6.1-terra         | $1.00 | $5.00  | $2.34      | Low          | Low          | ✓      |
