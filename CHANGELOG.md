@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Phase 9 verification
+- Add `scripts/verify_phase09.py` (56 static checks across Steps 1–8 reading
+  release facts at `v2.0.0`, 32 V1–V8 post-implementation verification matrix
+  rows, and eight mutually exclusive modes nesting `verify_phase08.py --post`
+  at 98), `tests/test_phase09_verification.py`, `docs/phase09-qa-findings.md`,
+  and matrix entry `"09"` (with its Node pair) in
+  `.github/workflows/phase-verify.yml` (Phase 9 Step 8).
+- Record `2.0.0` post-release readbacks, install-canary alarm proof (closing
+  row 15), and the `1.0.0` PyPI yank decision in
+  `docs/release-readiness-2.0.0.md` and `docs/MIGRATING.md`; close Phase 9 and
+  the roadmap.
+
 ## [2.0.0] - 2026-12-18
 
 Weatherbot 2.0.0 is the first release of version 2, a rewrite of the retired

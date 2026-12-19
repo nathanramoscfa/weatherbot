@@ -24,7 +24,7 @@ pull request whose merge commit `v2.0.0` tags links this document.
 | 12 | LAN mode readiness gate (first non-loopback bind on operator's home network, phone loading dashboard & live updates via token prompt, refusals verified, startup warning logged, `doctor` web check green, `docs/LAN.md` marked supported) | Passed on `2026-12-13` with the fixed local `2.0.0rc2` wheel (`b1620837...`); `docs/LAN.md` marked supported. Repeated on `2026-12-15` with the published `2.0.0rc2` wheel (`49bb3a64...`), then LAN mode turned off as chosen. [LAN mode readiness gate](#lan-mode-readiness-gate) | Step 6 | Complete |
 | 13 | Rollback rehearsal (yank `2.0.0rc1` on TestPyPI, publish `2.0.0rc2` patch, roll operator service back and forward, every stage duration recorded) | rc1 yanked and rc2 published through the release pipeline: 3 min 05 s of pipeline time from tag to the last post-publish smoke. Service rollback to rc1 took 43.2 s and roll-forward to rc2 took 44.5 s, with the database at `0010` throughout. [Yank and patch](#release-candidate-200rc2-and-the-yank-and-patch-rehearsal), [service rollback](#service-rollback-and-roll-forward) | Step 6 | Complete |
 | 14 | Open issues and pull requests dispositioned | Each of the four open issues and seven open pull requests found on 2026-12-16 has a disposition, chosen by the operator. [Dispositions](#dispositions) | Step 7 | Complete |
-| 15 | Post-release install health signal (`install-canary.yml` armed and proved; GitHub 60-day schedule-inactivity disable limit documented in `docs/RELEASING.md`) | Armed: the workflow is active. Its Step 2 dispatch and three weekly scheduled runs passed while PyPI was below 2.0.0. The 60-day inactivity limit and the re-enable commands are in [RELEASING.md](RELEASING.md#weekly-install-canary). Proving it needs 2.0.0 on PyPI: after the upload, Step 7 runs one dispatch that installs 2.0.0 and one with `simulate_failure` whose email the operator confirms, and Step 8 records both. | Step 7 / Step 8 | Armed; proof after upload |
+| 15 | Post-release install health signal (`install-canary.yml` armed and proved; GitHub 60-day schedule-inactivity disable limit documented in `docs/RELEASING.md`) | Armed and proved on `2026-12-18`: dispatch [run 50371920771](https://github.com/nathanramoscfa/weatherbot/actions/runs/50371920771) (`install-canary`) passed on `ubuntu-latest` and `windows-latest` (`OK pypi latest (uv tool) weatherbot==2.0.0`); `simulate_failure` dispatch [run 50404922505](https://github.com/nathanramoscfa/weatherbot/actions/runs/50404922505) (`install-canary (simulated failure)`) failed at "Prove the failure alarm" only after Actions failure email was re-enabled, and GitHub's failure email reached the operator's inbox at `22:51:01Z`. The 60-day inactivity limit and re-enable commands are in [RELEASING.md](RELEASING.md#weekly-install-canary). [Release 2.0.0](#release-200-post-merge-evidence) | Step 7 / Step 8 | Complete |
 
 ## Release candidate 2.0.0rc1
 
@@ -298,9 +298,73 @@ The operator chose these on 2026-12-16 for everything open that day.
 
 - **Status:** Signed. The operator reviewed this record's summary in Phase 9
   Step 7 and approved it for the `2.0.0` release before the version pull request
-  opened. Rows 1 to 14 are complete. Row 15's canary proof follows the PyPI
-  upload by design, and Step 8 records it.
+  opened. Rows 1 to 14 were complete at sign-off; row 15's post-upload canary
+  and alarm proof is recorded below.
 - **Approved by:** `nathanramoscfa`, the operator and sole maintainer
 - **Date:** 2026-12-18
 - **Tagging PR:** [#152](https://github.com/nathanramoscfa/weatherbot/pull/152), whose
   merge commit `v2.0.0` tags after the operator's yes
+
+## Release 2.0.0 (post-merge evidence)
+
+Recorded in Phase 9 Step 8 from Step 7's post-release readbacks (`2026-12-18`, UTC):
+
+- **Tag and release run:** Annotated tag `v2.0.0` (`"Weatherbot 2.0.0"`) peels to
+  PR #152's squash commit `f6e83c6` (`f6e83c6d4d4f89fdb6bba73e44e8466c2a8416df`),
+  pushed at `15:41:15Z`.
+  [Release run 50329291544](https://github.com/nathanramoscfa/weatherbot/actions/runs/50329291544)
+  attempt 1 failed `publish-pypi` with PyPI's `invalid-publisher` (no upload);
+  after the operator registered the PyPI trusted publisher
+  (`nathanramoscfa/weatherbot`, `release.yml`, environment `pypi`), re-ran the
+  failed jobs on the same tag (`gh run rerun --failed`), and approved the `pypi`
+  deployment in GitHub's UI, attempt 2 passed `build`, all four `smoke-built`,
+  `publish-pypi` (`16:09:14Z`–`16:09:33Z`), all four `smoke-published`
+  (`16:09:36Z`–`16:11:12Z`, each logging `OK pypi (uv tool) weatherbot==2.0.0`
+  and `OK pypi (pip) weatherbot==2.0.0`), and `github-release`
+  (`16:11:20Z`–`16:11:32Z`), with `publish-testpypi` skipped.
+- **Pre-approval scan and matching digests:** `scripts/check_dist.py --version 2.0.0
+  --with-denylist` reported zero findings across the downloaded wheel (188 zip
+  entries) and sdist (173 files). Local builds (byte-identical across two builds),
+  the `build` log, the `dist` artifact, PyPI's JSON and PEP 740 provenance
+  (`GitHub` / `nathanramoscfa/weatherbot` / `release.yml` / `pypi`), and the
+  [GitHub Release](https://github.com/nathanramoscfa/weatherbot/releases/tag/v2.0.0)
+  (Latest, not pre-release) agreed on every SHA-256:
+
+  | File | Bytes | SHA-256 |
+  | --- | --- | --- |
+  | `weatherbot-2.0.0-py3-none-any.whl` | 864,529 | `b45bfe1e184797053e096323bc6b201642d23e9ded1c574aaf5e099e5b991e79` |
+  | `weatherbot-2.0.0.tar.gz` | 781,468 | `8053e1c9fa2240c77a8b46f64f03d8a41dd8b3cdd1b1c7e147a8d83bf72a10b6` |
+  | `weatherbot-replay-corpus-2.0.0.zip` | 6,653,527 | `92e57175473c97f709d91a671eebab3c4d48e2cb3fe3f1a75247851e5129678a` |
+  | `weatherbot-replay-corpus-2.0.0.zip.sha256` | 101 | `2342d88f09c69a4d88a7c5a48fdf2134b70a1f364840cdd66e27f0592c4131be` |
+
+- **PyPI readback:** [PyPI 2.0.0](https://pypi.org/project/weatherbot/2.0.0/) lists
+  `2.0.0` as latest with `requires_python >=3.13`,
+  `Development Status :: 5 - Production/Stable`, and a `text/markdown` description
+  byte-equal to `v2.0.0:README.md`; the operator confirmed the rendered page.
+- **Operator service upgrade:** Upgraded from `2.0.0rc2` to PyPI `2.0.0` on uv's
+  managed CPython 3.15.0 in **42.7 s** (`19:27:46Z`–`19:28:28Z`, away from `:25`).
+  `/api/health` reported `2.0.0`, `ui.present: true`, database `0010` current,
+  `corpus: true`, `stale: false`, LAN off, and 13 fresh heartbeats.
+  `doctor --offline --json` passed `11/11` with uv's tool bin first on `PATH`
+  (`10/11` on ordinary `PATH`, where only legacy v1 `path` fails). All 171
+  installed files matched the PyPI wheel's `RECORD` hashes.
+- **Install canary and alarm proof (closes row 15):**
+  - Real run [50371920771](https://github.com/nathanramoscfa/weatherbot/actions/runs/50371920771)
+    (`19:29:55Z`): succeeded on `ubuntu-latest` and `windows-latest`, each logging
+    `OK pypi latest (uv tool) weatherbot==2.0.0`.
+  - First `simulate_failure` run [50372231262](https://github.com/nathanramoscfa/weatherbot/actions/runs/50372231262)
+    (`19:31:33Z`) failed at "Prove the failure alarm" only and logged a web
+    notification, revealing that GitHub Actions failure emails had been disabled
+    since `2026-11-13`.
+  - After the operator re-enabled Actions email (failed workflows only), second
+    `simulate_failure` run [50404922505](https://github.com/nathanramoscfa/weatherbot/actions/runs/50404922505)
+    (`22:49:26Z`) failed at `22:50:41Z`, and GitHub's failure email
+    `"[nathanramoscfa/weatherbot] Run failed: install-canary - main (f6e83c6)"`
+    arrived in the operator's inbox at `22:51:01Z`.
+- **Version 1.0.0 decision (Decision 17):** On `2026-12-18`, the operator yanked
+  `1.0.0` (wheel and sdist) on PyPI with reason
+  `"Retired: install weatherbot 2.x (Python 3.13 or later), or pin ==1.0.0"`.
+  Verified in fresh environments: `pip install weatherbot==1.0.0` on Python 3.13
+  installs with the yank warning and reason, while an unpinned Python 3.12 dry run
+  refuses to fall back to `1.0.0` and reports that `2.0.0` requires Python `>=3.13`.
+  [MIGRATING.md](MIGRATING.md) notes the yank warning on pinned `1.0.0` installs.

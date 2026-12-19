@@ -6175,9 +6175,12 @@ Additionally not in scope for this phase:
   application (Decision 7).
 - A version after 2.0.0 (`2.0.1.dev0` or later). The first change after the
   release sets it, through `scripts/set_version.py`.
-- Issue #121 (a development-only advisory, absent from the wheel), #95
-  (the tile proxy, conditional on a refusal that has not come), and new
-  Dependabot pull requests after Step 7. They belong to the 2.0.x line.
+- Open `2.0.x` items: #95 (the tile proxy, conditional on a refusal that has
+  not come), #125 (Settings `id="ai"` latent scroll race), #151 (`semver`
+  development-only advisory, absent from the wheel; #121 was withdrawn and
+  closed), #155 (`Dashboard.test.tsx` intermittent teardown race), and
+  deferred Dependabot pull requests (#141, #144, #148, #149). They belong to
+  the 2.0.x line.
 - Removing version 1 from the operator's `PATH`. The operator's housekeeping;
   `docs/MIGRATING.md` and `doctor`'s path check explain it.
 
