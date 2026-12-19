@@ -6180,9 +6180,10 @@ Additionally not in scope for this phase:
 - Open `2.0.x` items: #95 (the tile proxy, conditional on a refusal that has
   not come), #125 (Settings `id="ai"` latent scroll race), #151 (`semver`
   development-only advisory, absent from the wheel; #121 was withdrawn and
-  closed), #155 (`Dashboard.test.tsx` intermittent teardown race), and
-  deferred Dependabot pull requests (#141, #144, #148, #149). They belong to
-  the 2.0.x line.
+  closed), #155 (`Dashboard.test.tsx` intermittent teardown race), #157
+  (`validate.py` `current_level_asserted` false positive on ladder
+  explanations), and deferred Dependabot pull requests (#141, #144, #148,
+  #149). They belong to the 2.0.x line.
 - Removing version 1 from the operator's `PATH`. The operator's housekeeping;
   `docs/MIGRATING.md` and `doctor`'s path check explain it.
 
