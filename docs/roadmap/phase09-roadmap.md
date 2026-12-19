@@ -1,6 +1,6 @@
-# Phase 9 Roadmap — Release 2.0
+# Phase 9 Roadmap — Release 2.0 ✅
 
-**Status:** In progress
+**Status:** Complete — 2026-12-18
 
 ## Overview
 
@@ -5091,9 +5091,9 @@ scripted release checks.
 
 ---
 
-## Step 8 — QA & Verification Script
+## Step 8 — QA & Verification Script ✅
 
-**Status:** Not started
+**Status:** Complete — PR #156 (2026-12-18)
 
 > **Goal:** Package the verification matrix into `scripts/verify_phase09.py`
 > (with `--fast`, `--py`, `--node`, `--ui`, `--live`, `--security`, `--all`, and
@@ -5136,6 +5136,8 @@ out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
 
 **Conversation:** New
+
+> Ran 2026-12-18: Quality Runner-up — Gemini 4 Neon · High.
 
 > Settings updated 2026-12-18 (rerank, roadmodel 0.2.131): Cost Pick was Gemini 3.8 Flash · Medium; Balanced Pick was Gemini 4 Carbon · Low; Quality Pick was Gemini 4 Argon · High; Cost Runner-up was GPT-6.2 Sol; Balanced Runner-up was Opus 5.5; Quality Runner-up was Opus 5.5; Balanced Backup was GPT-6.2 Sol; Quality Backup was GPT-6.2 Sol.
 
@@ -6020,7 +6022,7 @@ workflow above maps directly to the corresponding row below.
 | 5    | Release candidate (TestPyPI)   | Gemini 4 Carbon   | Complete — PR #136 |
 | 6    | LAN gate, yank and patch       | Opus 5.5       | Complete — PR #146 |
 | 7    | 2.0.0 on PyPI                  | Opus 5.5       | Complete — PR #152 |
-| 8    | QA + verify_phase09.py         | Opus 5.5       | Not started        |
+| 8    | QA + verify_phase09.py         | Opus 5.5       | Complete — PR #156 |
 | V1   | What ships is tested           | CI             | --                 |
 | V2   | Release pipeline               | CI             | --                 |
 | V3   | LAN mode                       | CI             | --                 |
