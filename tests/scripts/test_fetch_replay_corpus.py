@@ -61,9 +61,9 @@ def forecast_zip(*, adv: str = "1", radii: bool = False, longitude_offset: float
     for product, kind in products.items():
         shp, shx, dbf = io.BytesIO(), io.BytesIO(), io.BytesIO()
         writer = shapefile.Writer(
-            shp=cast("shapefile.WriteSeekableBinStream", shp),
-            shx=cast("shapefile.WriteSeekableBinStream", shx),
-            dbf=cast("shapefile.WriteSeekableBinStream", dbf),
+            shp=cast("shapefile.ReadWriteSeekableBinStream", shp),
+            shx=cast("shapefile.ReadWriteSeekableBinStream", shx),
+            dbf=cast("shapefile.ReadWriteSeekableBinStream", dbf),
             shapeType=kind,
         )
         # pyshp wraps field with a descriptor that loses its bound-method type.
@@ -136,9 +136,9 @@ def wsp_zip(moment: str = SYNOPTIME) -> bytes:
     for threshold, records in bands.items():
         shp, shx, dbf = io.BytesIO(), io.BytesIO(), io.BytesIO()
         writer = shapefile.Writer(
-            shp=cast("shapefile.WriteSeekableBinStream", shp),
-            shx=cast("shapefile.WriteSeekableBinStream", shx),
-            dbf=cast("shapefile.WriteSeekableBinStream", dbf),
+            shp=cast("shapefile.ReadWriteSeekableBinStream", shp),
+            shx=cast("shapefile.ReadWriteSeekableBinStream", shx),
+            dbf=cast("shapefile.ReadWriteSeekableBinStream", dbf),
             shapeType=shapefile.POLYGON,
         )
         add_field = cast("Callable[[str, str], None]", writer.field)
