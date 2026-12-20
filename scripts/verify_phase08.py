@@ -110,6 +110,16 @@ NAV_ITEM_LINE_RE: Final = re.compile(
     r"\s*end:\s*(?:true|false)\s*\},?$",
     re.MULTILINE,
 )
+SETUP_NODE_USES_RE: Final = re.compile(r"uses:\s*actions/setup-node@([^\s#]+)([^\n]*)")
+SETUP_NODE_SHA_RE: Final = re.compile(r"^[0-9a-f]{40}$")
+SETUP_NODE_VERSION_COMMENT_RE: Final = re.compile(r"^\s+#\s*v\d+\.\d+\.\d+\s*$")
+PHASE_08_SETUP_NODE_RE: Final = re.compile(
+    r"- name: Set up Node \(Phase 8\)\n"
+    r"\s+if: \"!cancelled\(\) && matrix\.phase == '08'\"\n"
+    r"\s+uses:\s*actions/setup-node@([0-9a-f]{40})\s+#\s*v\d+\.\d+\.\d+\s*$",
+    re.MULTILINE,
+)
+MIN_PHASE_VERIFY_NODE_STEPS: Final = 4
 
 type Status = Literal["PASS", "FAIL", "SKIP"]
 type Check = tuple[str, Callable[[], bool]]
@@ -1111,7 +1121,7 @@ def check_57_phase08_roadmap_and_project_roadmap() -> bool:
 
 
 def check_58_phase_verify_workflow_includes_08() -> bool:
-    """Check 58: phase-verify.yml includes 01..08 and separate Node steps for 05, 06, 07, and 08."""
+    """Check 58: phase-verify.yml includes 01..08 and SHA-pinned Node steps for 05..08."""
     text = read(PHASE_WORKFLOW)
     m = re.search(r"phase:\s*\[([^\n\]]+)\]", text)
     if m is None:
@@ -1119,21 +1129,34 @@ def check_58_phase_verify_workflow_includes_08() -> bool:
     phases = tuple(
         item.strip().strip('"').strip("'") for item in m.group(1).split(",") if item.strip()
     )
-    return phases[:8] == EXPECTED_PHASE_MATRIX_PREFIX and contains(
-        PHASE_WORKFLOW,
-        "- name: Set up Node\n        if: \"!cancelled() && matrix.phase == '05'\"",
-        "- name: Install frontend dependencies\n"
-        "        if: \"!cancelled() && matrix.phase == '05'\"",
-        "- name: Set up Node (Phase 6)\n        if: \"!cancelled() && matrix.phase == '06'\"",
-        "- name: Install frontend dependencies (Phase 6)\n"
-        "        if: \"!cancelled() && matrix.phase == '06'\"",
-        "- name: Set up Node (Phase 7)\n        if: \"!cancelled() && matrix.phase == '07'\"",
-        "- name: Install frontend dependencies (Phase 7)\n"
-        "        if: \"!cancelled() && matrix.phase == '07'\"",
-        "- name: Set up Node (Phase 8)\n        if: \"!cancelled() && matrix.phase == '08'\"",
-        "- name: Install frontend dependencies (Phase 8)\n"
-        "        if: \"!cancelled() && matrix.phase == '08'\"",
-        "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0",
+    setup_node_matches = list(SETUP_NODE_USES_RE.finditer(text))
+    setup_node_pinned = (
+        len(setup_node_matches) >= MIN_PHASE_VERIFY_NODE_STEPS
+        and all(
+            SETUP_NODE_SHA_RE.fullmatch(match[1]) is not None
+            and SETUP_NODE_VERSION_COMMENT_RE.fullmatch(match[2]) is not None
+            for match in setup_node_matches
+        )
+        and PHASE_08_SETUP_NODE_RE.search(text) is not None
+    )
+    return (
+        phases[:8] == EXPECTED_PHASE_MATRIX_PREFIX
+        and setup_node_pinned
+        and contains(
+            PHASE_WORKFLOW,
+            "- name: Set up Node\n        if: \"!cancelled() && matrix.phase == '05'\"",
+            "- name: Install frontend dependencies\n"
+            "        if: \"!cancelled() && matrix.phase == '05'\"",
+            "- name: Set up Node (Phase 6)\n        if: \"!cancelled() && matrix.phase == '06'\"",
+            "- name: Install frontend dependencies (Phase 6)\n"
+            "        if: \"!cancelled() && matrix.phase == '06'\"",
+            "- name: Set up Node (Phase 7)\n        if: \"!cancelled() && matrix.phase == '07'\"",
+            "- name: Install frontend dependencies (Phase 7)\n"
+            "        if: \"!cancelled() && matrix.phase == '07'\"",
+            "- name: Set up Node (Phase 8)\n        if: \"!cancelled() && matrix.phase == '08'\"",
+            "- name: Install frontend dependencies (Phase 8)\n"
+            "        if: \"!cancelled() && matrix.phase == '08'\"",
+        )
     )
 
 
