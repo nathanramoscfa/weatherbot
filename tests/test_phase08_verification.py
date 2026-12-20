@@ -41,6 +41,58 @@ def test_phase_verify_workflow_includes_phase_08() -> None:
     assert verification.check_58_phase_verify_workflow_includes_08()
 
 
+@pytest.mark.parametrize(
+    "replacement",
+    [
+        "uses: actions/setup-node@v7.2.0",
+        "uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+        "uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5c # v7.2.0",
+    ],
+)
+def test_check_58_rejects_unpinned_or_uncommented_setup_node(
+    monkeypatch: pytest.MonkeyPatch,
+    replacement: str,
+) -> None:
+    original = verification.read
+
+    def edited(path: str, root: Path = verification.REPO_ROOT) -> str:
+        text = original(path, root)
+        if path == verification.PHASE_WORKFLOW:
+            updated, count = re.subn(
+                r"uses:\s*actions/setup-node@[^\n]+",
+                replacement,
+                text,
+                count=1,
+            )
+            assert count == 1
+            return updated
+        return text
+
+    monkeypatch.setattr(verification, "read", edited)
+    assert not verification.check_58_phase_verify_workflow_includes_08()
+
+
+def test_check_58_accepts_any_40_hex_sha_pinned_setup_node(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = verification.read
+
+    def edited(path: str, root: Path = verification.REPO_ROOT) -> str:
+        text = original(path, root)
+        if path == verification.PHASE_WORKFLOW:
+            updated, count = re.subn(
+                r"uses:\s*actions/setup-node@[^\n]+",
+                "uses: actions/setup-node@" + ("a" * 40) + " # v7.9.0",
+                text,
+            )
+            assert count >= verification.MIN_PHASE_VERIFY_NODE_STEPS
+            return updated
+        return text
+
+    monkeypatch.setattr(verification, "read", edited)
+    assert verification.check_58_phase_verify_workflow_includes_08()
+
+
 def test_static_checks_continue_after_failure_without_echoing_content(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
