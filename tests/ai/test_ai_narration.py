@@ -27,6 +27,7 @@ from ai_support import (
 )
 from sqlalchemy import update
 
+from record_ai_fixtures import request_sha256
 from weatherbot.models import Snapshot
 from weatherbot.services.ai.caller import estimate_prompt_tokens, image_tokens, request_kwargs
 from weatherbot.services.ai.narration import (
@@ -139,7 +140,7 @@ async def test_the_stored_png_and_its_two_are_sent_as_recorded(
     assert isinstance(done, Done)
     assert not done.reused
     request = replay.requests[0]
-    assert hashlib.sha256(request.content).hexdigest() == _manifest(case)["request_sha256"]
+    assert request_sha256(request.content) == _manifest(case)["request_sha256"]
     body = cast("dict[str, Any]", request.body)
     [user] = body["messages"]
     image, text = user["content"]

@@ -6,7 +6,6 @@ recorded chat turns (``tests/fixtures/ai/chat-*.json``) replay round by round th
 real SDK; the edge cases are hand-written streams.
 """
 
-import hashlib
 import json
 import logging
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator, Sequence
@@ -31,6 +30,7 @@ from ai_support import (
 from eval.chat_cases import CHAT_CASES, ChatCase, chat_case, store_case_data
 from source_support import NOW
 
+from record_ai_fixtures import request_sha256
 from weatherbot.models import Thresholds
 from weatherbot.services.ai import chat as chat_module
 from weatherbot.services.ai.chat import (
@@ -178,7 +178,7 @@ async def test_each_recorded_turn_replays_the_requests_it_was_recorded_with(
     events = await _turn(chat, case.question, case.location)
 
     assert isinstance(events[-1], Done)
-    assert hashlib.sha256(replay.requests[-1].content).hexdigest() == entry["request_sha256"]
+    assert request_sha256(replay.requests[-1].content) == entry["request_sha256"]
 
 
 async def test_parallel_calls_run_together_and_return_in_one_message(chats: ChatFactory) -> None:
