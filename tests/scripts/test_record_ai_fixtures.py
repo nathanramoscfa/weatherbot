@@ -200,3 +200,22 @@ def test_a_declined_plan_sends_nothing(recordings: Path) -> None:
     (plan,) = plans
     assert (plan.requests, plan.briefings, plan.summaries) == (1, 1, 0)
     assert plan.hard_ceiling_micro_usd > recorder.WORST_REQUEST_MICRO_USD
+
+
+def test_request_sha256_ignores_json_key_order_but_detects_value_or_list_changes() -> None:
+    first = json.dumps(
+        {"tools": [{"name": "a"}, {"name": "b"}], "thinking": {"type": "adaptive"}, "stream": True}
+    ).encode("utf-8")
+    reordered = json.dumps(
+        {"thinking": {"type": "adaptive"}, "tools": [{"name": "a"}, {"name": "b"}], "stream": True}
+    ).encode("utf-8")
+    reordered_list = json.dumps(
+        {"thinking": {"type": "adaptive"}, "tools": [{"name": "b"}, {"name": "a"}], "stream": True}
+    ).encode("utf-8")
+    changed_value = json.dumps(
+        {"thinking": {"type": "disabled"}, "tools": [{"name": "a"}, {"name": "b"}], "stream": True}
+    ).encode("utf-8")
+
+    assert recorder.request_sha256(first) == recorder.request_sha256(reordered)
+    assert recorder.request_sha256(first) != recorder.request_sha256(reordered_list)
+    assert recorder.request_sha256(first) != recorder.request_sha256(changed_value)
