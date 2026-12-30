@@ -103,6 +103,25 @@ twelve scenario requests are at most $0.60 (``docs/roadmap/phase08-roadmap.md``,
 Decision 3)."""
 
 
+def request_sha256(content: bytes) -> str:
+    """Return the SHA-256 of a Messages request's canonical JSON body.
+
+    Sorting keys makes the digest invariant to key-order refactors in the Anthropic SDK's
+    request builders while still catching any change to the model, prompt, tools, schemas,
+    messages, or parameter values.
+
+    Args:
+        content: The raw UTF-8 JSON request body sent over the wire.
+
+    Returns:
+        The lowercase hexadecimal SHA-256 digest.
+    """
+    canonical = json.dumps(
+        json.loads(content), sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 class Ready(BaseModel):
     """The round trip's structured answer: one word."""
 
@@ -668,7 +687,7 @@ def record(  # noqa: PLR0913 - the cases, then keyword-only seams for the tests
                 "kind": cases[name].kind,
                 "model": MODEL,
                 "date": day,
-                "request_sha256": hashlib.sha256(exchange.request).hexdigest(),
+                "request_sha256": request_sha256(exchange.request),
                 "bytes": len(exchange.body),
             },
             body=exchange.body,
