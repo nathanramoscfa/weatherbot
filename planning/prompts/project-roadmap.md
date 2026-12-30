@@ -25,7 +25,8 @@ lifecycle Stage 3 reads "Open the PR, then mark the step" and Stage 6
 reads "Dispose of every finding, declare completion, then new
 conversation". If Stage 3 is a bare "Open the PR", Stage 6 tells
 you to put findings in a "Follow-ups (non-blocking)" note after the
-completion line, a `### Phase` section's `**Status:**` line sits
+completion line, Phase 1 does not open with `#### 1.1 Project setup`
+(the Project setup rule), a `### Phase` section's `**Status:**` line sits
 after its **Goal:** rather than directly under its heading, or a
 `### Phase` section has no **Phase roadmap settings** table, STOP and
 tell me the kit is stale — do not write the roadmap from it.
@@ -53,6 +54,16 @@ is {{BRIEF}}. [Hard constraints: {{CONSTRAINTS}}.] Read the codebase
 as needed to fill "Current State Assessment" from what actually
 exists, not from the brief alone.
 
+Phase 1 opens with `#### 1.1 Project setup`, by the template's Project
+setup rule, whatever else the phase holds. Check what this folder
+already has (a repository, a remote, an environment, a hook, CI, editor
+and agent activation) and say whether Step 1 sets every row up or audits
+them. Take the defaults from the brief, then from
+`## Project setup defaults` in `@planning/user-context.md`. Where neither
+gives one, record your choice and why, except the repository's
+visibility: a remote that exists keeps the one it has, and otherwise
+leave it "not set: Stage 0 asks" and tell me so in your reply.
+
 Keep every mandatory §5 section the template marks for a project with
 this project's surfaces (security & privacy, release & deployment,
 operations & observability, worktree strategy, defect handling), and
@@ -74,7 +85,9 @@ printed: Cost, Balanced and Quality, each ranked three deep (the Pick,
 the Runner-up, and a Backup from another maker), each option with its
 level, AA Index and price, every usage pool read at headroom. It names
 no column to run: I pick the option, and the why beneath it names the
-best fit on the phase's merits alone, never a pool's state. It
+best fit on the phase's merits alone, never a pool's state. Name that
+same option on a line of its own directly above the table:
+`**Suggested:** <model> · <level> on <platform> (<column> <rank>)`. It
 ranks on measured benchmarks, so a stale catalog letter cannot steer
 it, and a model the user-context names for these sessions still wins.
 Where `roadmodel` cannot be reached, run the model selector in
@@ -87,6 +100,13 @@ write each phase's backup model into its table's Backup row, with the
 backup's own platform and dial. Use the selector the same way wherever
 else the roadmap names a model or platform, and never name an older
 version of a series (GPT-6 Sol where GPT-6.1 Sol runs).
+
+For each phase, follow either table layout with **When to run:**
+and one **Suggested command** before the rationale. Check both
+against §5 Sequencing & dependencies. Name all prerequisites and
+any explicitly parallel phases. Put the exact command on its own
+line, e.g. `/roadmap-phase 2`. Add only a necessary output path.
+Phase planning never takes `--worktree`.
 
 Honor the template's style rules: 80-column prose, no `<PLACEHOLDER>`
 tokens left, every `<!-- ... -->` guidance block stripped, numbers

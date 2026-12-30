@@ -67,6 +67,28 @@ STYLE RULES (the AI MUST follow)
     Its Conversation is always **New**. Once the phase roadmap
     exists, the table is history: only a phase not yet written
     is ever re-picked.
+  - Directly above the table in either layout, write your one
+    overall recommendation for the session, on a line of its own:
+    `**Suggested:** <model> · <level> on <platform> (<column>
+    <rank>)`, e.g. `**Suggested:** Opus 5.5 · Max on Claude Code
+    (Quality Pick)`. It is the option the why beneath the table
+    names as the best fit, copied from that option's cells. The
+    operator may pick any other option from the table. A
+    single-column table has no columns or ranks: name its model,
+    level and platform and stop there.
+  - After Conversation in either layout, add **When to run:**
+    and one **Suggested command** on its own line before the
+    rationale. Use §5 "Sequencing & dependencies" to name the
+    phases that must be Complete, any other gates and the phases
+    explicitly allowed alongside this one. At a join, list every
+    incoming branch. Default to serial order. If nothing must
+    happen first, say so. Give conditions that stay useful as
+    Status changes. Adapt the examples below to the actual plan.
+    Use the actual phase ID, including any suffix. Append the
+    repo-relative output path only for a nonstandard destination,
+    e.g. `/roadmap-phase 4.5 private/phase04.5-soak-roadmap.md`.
+    This command writes the plan. It never takes `--worktree`,
+    even when two phases can proceed in separate chats.
   - Every phase carries a `**Status:**` line directly under its
     `### Phase` heading, before its **Goal:** — `Not started`
     when this roadmap is written. The phase's FIRST step flips it
@@ -79,6 +101,21 @@ STYLE RULES (the AI MUST follow)
     the way a phase roadmap shows its steps. The §8 summary table carries the same
     state in its Status column, and the header `> **Status:**`
     line agrees with both. Nothing else records completion.
+  - Project setup rule. Phase 1's first sub-section is always
+    `#### 1.1 Project setup`, and Phase 1 Step 1 builds it: every
+    later step assumes the repository, environment, pre-commit
+    gate, CI and activation it lists. A folder with no
+    repository sets every row up, starting with §5 "Step
+    lifecycle" Stage 0. An existing project audits every row and
+    fixes what is missing. Keep all nine rows, with the project's
+    own commands and file names in them. A row that does not apply
+    stays and says why. Take defaults (environment manager,
+    visibility, editor, coding agents, operating systems, CI
+    runners) from the brief, then from the user-context's
+    `## Project setup defaults`; where neither gives one, record
+    the choice made here and why. Never choose the visibility
+    yourself: where neither names it, write "not set: Stage 0
+    asks".
   - §5 "Security & privacy strategy" is MANDATORY for any
     project touching user data, secrets, PII, credentials, or
     auth. Only omit it for a throwaway with zero sensitive
@@ -225,8 +262,9 @@ have:
      **Cloud cost:** … · **Handles sensitive data:** …
   5. **Phase roadmap settings** — the model and dials that
      write this phase's roadmap (`/roadmap-phase N`), picked
-     quality first (see the STYLE RULES), then one or two
-     sentences on why.
+     quality first (see the STYLE RULES): the Suggested line,
+     then the table, followed by When to run, Suggested command
+     and a short rationale.
   6. Numbered sub-sections (#### N.1, #### N.2, …) describing
      concrete work.
   7. Tables, code blocks, or schema dumps where they clarify.
@@ -239,6 +277,10 @@ Phases are ordered so each is independently shippable and the
 dependency graph in §5 is honoured.
 -->
 
+Use each suggested command once, to write that phase's roadmap after
+its prerequisites are met. If the file already exists, open it for
+the step commands. In Codex, replace the leading `/` with `$`.
+
 ### Phase 1 — <Phase Title>
 
 **Status:** Not started
@@ -250,7 +292,9 @@ dependency graph in §5 is honoured.
 **Handles sensitive data:** <Yes/No — PII, secrets, auth>
 
 **Phase roadmap settings** — the session that writes
-`phase01-roadmap.md` (`/roadmap-phase 1`):
+`phase01-roadmap.md`:
+
+**Suggested:** <Model> · <Level> on <Platform> (Quality Pick)
 
 |               |          | Cost                | Balanced            | Quality             |
 | ------------- | -------- | ------------------- | ------------------- | ------------------- |
@@ -275,6 +319,12 @@ level.
 
 **Conversation:** New
 
+**When to run:** No prerequisites.
+
+**Suggested command**
+
+`/roadmap-phase 1`
+
 <!-- The ladder `roadmodel ladder --category planning
 --complexity high --phase` prints, pasted as printed. Without
 roadmodel, a single-column table in its platform's shape from
@@ -288,9 +338,37 @@ right, and, on its merits alone, the option that fits it best
 column runs, a pool's state or the Budget priority: the
 operator picks the option.>
 
-#### 1.1 <Sub-section title>
-- <Action item>.
-- <Action item>.
+#### 1.1 Project setup
+
+Phase 1 Step 1 builds this, before any other step of any phase.
+<One sentence: a new folder that sets up every row, or an existing
+project that audits every row and fixes what is missing.>
+
+| Item | What Step 1 sets up | Proved by |
+|------|---------------------|-----------|
+| Environment | One bootstrap command, `<command>`, builds a worktree-local environment (<virtualenv, conda, `node_modules`, …>) on every OS the project supports: <OSes> | A fresh clone bootstraps with that one command |
+| Repository | §5 "Step lifecycle" Stage 0; visibility: <private, public, or "not set: Stage 0 asks"> | The remote reports that visibility |
+| Terminal activation | Tracked editor workspace settings (<file>) that select the environment and activate it in new terminals, with a workspace terminal profile where the editor's own activation fails. The same activation for coding agents' shells, which never read the editor's settings: for Claude Code, a SessionStart hook in a tracked `.claude/settings.json` that appends it to `$CLAUDE_ENV_FILE`; for other agents, their documented equivalent | A new editor terminal and a new agent session at the root both resolve the environment's interpreter and package manager, not global ones |
+| Agent instructions | Tracked `AGENTS.md` / `CLAUDE.md` with the project's real bootstrap, test and gate commands | — |
+| Security gate | The pre-commit hook with the four checks (§5 "Per-step security gate"); the bootstrap sets `core.hooksPath` | A planted test secret is blocked |
+| CI | The gate's mirror and the tests, as required checks | A PR shows them as required |
+| Repo hygiene | `.gitignore` (the environment, local env files, `planning/` per the project's choice), `.gitattributes`, `.editorconfig`, README, PR template | — |
+| Repo settings | Squash-only, auto-merge, delete branch on merge, branch protection on `main` where the plan allows it (a private repository on GitHub Free has none, so the local branch guard stands alone: record that) | — |
+| Registration | The project registered with the updater (`/roadmodel-upgrade <dir>`) | — |
+
+Claude Code's activation hook appends `export` lines, e.g.
+`VIRTUAL_ENV` and the environment's bin directory ahead of `$PATH`, or
+the difference between `export -p` before and after activating. Its
+limits, from the
+[hooks reference](https://code.claude.com/docs/en/hooks):
+
+- Only SessionStart, Setup, CwdChanged and FileChanged hooks get
+  `CLAUDE_ENV_FILE`, and never a hook that itself runs in PowerShell.
+- Bash commands run the file before every command. PowerShell commands
+  (Claude Code 2.1.296 on) receive its variables only when every line
+  is a plain assignment, and on Windows never a value containing `/`
+  or `\`. An activation that prepends to `$PATH` does not reach them:
+  commands there call the environment's interpreter by path.
 
 #### 1.2 <Sub-section title>
 - <Action item>.
@@ -299,6 +377,11 @@ operator picks the option.>
 <!-- Add more sub-sections (1.3, 1.4, …) as needed. -->
 
 **Acceptance criteria**
+- **Project setup:** a fresh clone bootstraps with one command; a
+  new editor terminal and a new agent session at the root have the
+  environment active; the gate blocks a planted test secret; and
+  `roadmodel setup-check`, where roadmodel is installed, reports no
+  FAIL.
 - <Testable statement 1>.
 - <Testable statement 2>.
 - <Testable statement 3>.
@@ -324,7 +407,9 @@ operator picks the option.>
 **Complexity:** … · **Risk:** … · **Cloud cost:** …
 
 **Phase roadmap settings** — the session that writes
-`phase02-roadmap.md` (`/roadmap-phase 2`):
+`phase02-roadmap.md`:
+
+**Suggested:** … · … on … (Quality Pick)
 
 |               |          | Cost  | Balanced | Quality |
 | ------------- | -------- | ----- | -------- | ------- |
@@ -348,6 +433,13 @@ Price: list $ per 1M tokens (3 in : 1 out) × the tokens the model uses at that
 level.
 
 **Conversation:** New
+
+**When to run:** After Phase 1 is complete. You can plan Phase 3
+in parallel in a separate chat.
+
+**Suggested command**
+
+`/roadmap-phase 2`
 
 <Why, in one or two sentences.>
 
@@ -373,7 +465,9 @@ level.
 **Complexity:** … · **Risk:** … · **Cloud cost:** …
 
 **Phase roadmap settings** — the session that writes
-`phaseNN-roadmap.md` (`/roadmap-phase N`):
+`phaseNN-roadmap.md`:
+
+**Suggested:** … · … on … (Quality Pick)
 
 |               |          | Cost  | Balanced | Quality |
 | ------------- | -------- | ----- | -------- | ------- |
@@ -397,6 +491,12 @@ Price: list $ per 1M tokens (3 in : 1 out) × the tokens the model uses at that
 level.
 
 **Conversation:** New
+
+**When to run:** <List every prerequisite and any parallel phases from §5.>
+
+**Suggested command**
+
+`/roadmap-phase N`
 
 <Why, in one or two sentences.>
 
@@ -429,10 +529,9 @@ in parallel.
 -->
 
 ```
-Phase 1 ──▶ Phase 2 ──▶ Phase 3 ──▶ Phase 4 ──▶ Phase 5
-                                                  │
-                                                  ▼
-                                          Phase 6 ──▶ Phase 7
+         ┌──▶ Phase 2 ──┐
+Phase 1 ─┤              ├──▶ Phase 4 ──▶ Phase 5
+         └──▶ Phase 3 ──┘
 ```
 
 - <One bullet per dependency or sequencing rule.>
@@ -496,6 +595,36 @@ is a hard checkpoint — if any stage is skipped, branch
 protection or the next step's Stage 1 will fail loudly, and
 that is the safety net. AI coding agents executing a step MUST
 complete all six stages before declaring the step done.
+
+**Stage 0 — create the repository.** A preface to the six stages,
+not a seventh. It runs once per project, before Phase 1 Step 1's
+Stage 1, and only when no repository exists: `git rev-parse
+--show-toplevel` finds none. (If it names a folder above this one,
+ask whether the project belongs to that repository.)
+
+1. **Settle the visibility first.** It comes from the brief or the
+   user-context's `## Project setup defaults`. When neither names
+   one, stop and ask: a public remote publishes the roadmap on the
+   first push.
+2. Run `git init -b main` and write `.gitignore`: the environment,
+   local env files, `planning/user-context.md` (it names the
+   operator's subscriptions), and any roadmap folder the project
+   keeps git-excluded.
+3. Make one first commit, straight to `main`, of `.gitignore` and
+   the tracked roadmaps, each added by name (never `git add -A`).
+   It is the only commit that skips a PR. The pre-commit hook does
+   not exist yet, so run the secret scan on the staged files by
+   hand first.
+4. Create the remote as `origin` with that visibility and push
+   (`gh repo create <owner>/<repo> --private --source .
+   --remote origin --push`, or `--public`).
+5. Apply §1.1's repo settings. The required status checks wait for
+   Step 1's own PR, once its CI has run and has names to require.
+
+Step 1's own work then follows Stages 1–6 like any other step. A
+repository with no commit on `main`, or with no `origin` (a Stage 0
+cut short), finishes only the missing parts, under the same
+visibility rule.
 
 1. **Create the branch.** Before any Read / Edit / Bash, run
    `git checkout -b <prefix>/<slug>` from a clean,
@@ -657,7 +786,12 @@ Rules that apply to every worktree:
    environment, re-pull env files — before any test or build.
    Never point a worktree at the primary tree's editable
    install or shared environment: tests in the worktree would
-   silently import the primary tree's source.
+   silently import the primary tree's source. Until the
+   environment exists, install nothing. After that, install
+   through the environment's own interpreter, called by path
+   (`<env>/bin/python -m pip`; `.venv\Scripts\python -m pip` on
+   Windows), never bare `pip`: an agent's shell can resolve that
+   to another environment.
 3. **Hooks and config carry over.** `core.hooksPath` and the
    rest of the repo config are per-repository, so the
    pre-commit security gate and branch guard run in every
