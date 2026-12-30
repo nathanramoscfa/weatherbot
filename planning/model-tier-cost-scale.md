@@ -215,9 +215,9 @@ and adjust the rebuild rules in [`update/prompt.md`](../update/prompt.md).
 
 | Subscription           | Monthly | Annual  | Provider  | Access methods unlocked | Coverage                                                                                                  |
 | ---------------------- | ------- | ------- | --------- | ----------------------- | --------------------------------------------------------------------------------------------------------- |
-| Claude Pro             | $20     | $200    | Anthropic | claude-code, claude-web | Opus 5, Sonnet 5, Fable 5.1, and Claude 4.5 Haiku on web / desktop and inside Claude Code (CLI + IDE), with roughly 5x the usage of the Free tier. |
-| claude.ai Max ($100)   | $100    | —       | Anthropic | claude-code, claude-web | Same model coverage as Pro at roughly 5x the Pro usage budget; priority access during peak traffic.       |
-| claude.ai Max ($200)   | $200    | —       | Anthropic | claude-code, claude-web | Same model coverage as Pro at roughly 20x the Pro usage budget; highest consumer-tier Claude budget.      |
+| Claude Pro             | $20     | $200    | Anthropic | claude-code, claude-web | The current Opus, Sonnet and Haiku models on web / desktop and inside Claude Code (CLI + IDE), with at least 5x the usage of the Free tier; Fable is paid with usage credits. |
+| claude.ai Max ($100)   | $100    | —       | Anthropic | claude-code, claude-web | Sold as Max: 5x the Pro usage every 5 hours and every week, with Fable included for up to half the weekly limit; priority access during peak traffic. |
+| claude.ai Max ($200)   | $200    | —       | Anthropic | claude-code, claude-web | Sold as Ultra since 2026-10-30 (before that, Max 20x): 10x the Pro usage every week with no 5-hour limit for verified accounts, and Fable included for up to half the weekly limit; highest consumer-tier Claude budget. |
 | ChatGPT Go             | $8      | —       | OpenAI    | chatgpt-app, codex-cli  | Budget tier with GPT-5.3 Instant unlimited and GPT-5.3 quota, more uploads and image generation than Free; ads still shown; lacks advanced reasoning models, Sora, Codex full access, Agent Mode, and Deep Research. |
 | ChatGPT Plus           | $20     | —       | OpenAI    | chatgpt-app, codex-cli  | GPT-5.6 Sol default model with full feature suite — Deep Research, Sora video, Codex, Agent Mode; GPT-5.6 Terra and GPT-5.6 Luna also available. |
 | ChatGPT Pro ($100)     | $100    | —       | OpenAI    | chatgpt-app, codex-cli  | Same model suite as Pro $200 (GPT-5.6 Sol, GPT-5.5, o1 Pro mode) at 5x Plus usage limits; Codex access included with promotional 10x multiplier through May 31, 2026. |
@@ -263,33 +263,35 @@ the two agree.
 
 | Model (file id)       | Input | Output | Adj. price | Correct Tier | Current Tier | Status |
 | --------------------- | ----- | ------ | ---------- | ------------ | ------------ | ------ |
-| claude-opus-5-5       | $4.00 | $20.00 | $40.08     | Very High    | Very High    | ✓      |
-| claude-fable-5.2      | $8.00 | $40.00 | $36.15     | Very High    | Very High    | ✓      |
-| gpt-6.2-astra         | $8.00 | $40.00 | $25.34     | Very High    | Very High    | ✓      |
-| gpt-6.3-astra         | $8.00 | $40.00 | $25.34     | Very High    | Very High    | ✓      |
-| gemini-4-carbon       | $4.00 | $20.00 | $22.29     | High         | High         | ✓      |
-| gemini-4-neon         | $3.00 | $15.00 | $20.33     | High         | High         | ✓      |
-| muse-wonder           | $4.00 | $20.00 | $11.71     | Medium       | Medium       | ✓      |
-| gemini-4-hydrogen     | $1.50 | $7.50  | $10.54     | Medium       | Medium       | ✓      |
-| claude-sonnet-5-5     | $2.00 | $10.00 | $7.94      | Low          | Low          | ✓      |
-| kimi-k3               | $3.00 | $15.00 | $7.72      | Low          | Low          | ✓      |
-| grok-4.7              | $2.00 | $6.00  | $7.57      | Low          | Low          | ✓      |
-| gpt-6.2-sol           | $2.00 | $10.00 | $6.27      | Low          | Low          | ✓      |
-| glm-5.3               | $1.40 | $4.40  | $4.68      | Low          | Low          | ✓      |
-| gemini-helium         | $1.50 | $7.50  | $4.12      | Low          | Low          | ✓      |
-| muse-spark-1.3        | $1.25 | $4.25  | $3.60      | Low          | Low          | ✓      |
-| gemini-3.8-flash      | $0.75 | $3.75  | $3.16      | Low          | Low          | ✓      |
-| gpt-6.1-terra         | $1.00 | $5.00  | $2.34      | Low          | Low          | ✓      |
+| claude-opus-5-5       | $4.00 | $20.00 | $39.08     | Very High    | Very High    | ✓      |
+| claude-fable-5.2      | $8.00 | $40.00 | $34.61     | Very High    | Very High    | ✓      |
+| gpt-6.2-astra         | $8.00 | $40.00 | $25.23     | Very High    | Very High    | ✓      |
+| gemini-4-carbon       | $4.00 | $20.00 | $22.57     | High         | High         | ✓      |
+| gemini-4-neon         | $3.00 | $15.00 | $20.05     | High         | High         | ✓      |
+| gpt-6.3-astra         | $8.00 | $40.00 | $13.05     | Medium       | Medium       | ✓      |
+| muse-wonder           | $4.00 | $20.00 | $11.67     | Medium       | Medium       | ✓      |
+| gemini-4-hydrogen     | $1.50 | $7.50  | $10.65     | Medium       | Medium       | ✓      |
+| claude-opus-5-6       | $4.00 | $20.00 | $10.46     | Medium       | Medium       | ✓      |
+| claude-sonnet-5-6     | $2.00 | $10.00 | $9.60      | Low          | Low          | ✓      |
+| claude-sonnet-5-5     | $2.00 | $10.00 | $7.86      | Low          | Low          | ✓      |
+| gemini-helium         | $1.50 | $7.50  | $7.78      | Low          | Low          | ✓      |
+| kimi-k3               | $3.00 | $15.00 | $7.60      | Low          | Low          | ✓      |
+| grok-4.7              | $2.00 | $6.00  | $7.32      | Low          | Low          | ✓      |
+| gpt-6.2-sol           | $2.00 | $10.00 | $6.30      | Low          | Low          | ✓      |
+| glm-5.3               | $1.40 | $4.40  | $4.61      | Low          | Low          | ✓      |
+| muse-spark-1.3        | $1.25 | $4.25  | $3.58      | Low          | Low          | ✓      |
+| gemini-3.8-flash      | $0.75 | $3.75  | $3.14      | Low          | Low          | ✓      |
+| gemini-3.5-flash-lite | $0.30 | $2.50  | $2.49      | Low          | Low          | ✓      |
+| gpt-6.1-terra         | $1.00 | $5.00  | $2.37      | Low          | Low          | ✓      |
 | claude-haiku-5-5      | $0.10 | $0.50  | $1.93      | Low          | Low          | ✓      |
 | kimi-k2.7-code        | $0.95 | $4.00  | $1.71      | Low          | Low          | ✓      |
 | mistral-large-4       | $0.70 | $2.10  | $1.05      | Low          | Low          | ✓      |
 | composer-2.5          | $0.50 | $2.50  | $1.00      | Low          | Low          | ✓      |
-| gemini-3.5-flash-lite | $0.30 | $2.50  | $0.85      | Low          | Low          | ✓      |
-| deepseek-flash        | $0.15 | $0.60  | $0.69      | Low          | Low          | ✓      |
+| deepseek-flash        | $0.15 | $0.60  | $0.67      | Low          | Low          | ✓      |
 | gpt-oss-120b          | $0.15 | $0.60  | $0.61      | Low          | Low          | ✓      |
-| gpt-oss-20b           | $0.07 | $0.30  | $0.51      | Low          | Low          | ✓      |
+| gpt-oss-20b           | $0.07 | $0.30  | $0.52      | Low          | Low          | ✓      |
+| glm-5.3-flash         | $0.15 | $0.50  | $0.45      | Low          | Low          | ✓      |
 | mistral-small-4       | $0.15 | $0.60  | $0.26      | Low          | Low          | ✓      |
-| glm-5.3-flash         | $0.15 | $0.50  | $0.24      | Low          | Low          | ✓      |
 | gpt-6-luna            | $0.10 | $0.50  | $0.23      | Low          | Low          | ✓      |
 
 

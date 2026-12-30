@@ -1619,14 +1619,14 @@ wheels = [
 
 [[package]]
 name = "roadmodel"
-version = "0.2.138"
+version = "0.2.140"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d7/fd/5f73cae716581d4bda8543f12f50cdbe3eed9f89bd6dcf37c48f21d2ca32/roadmodel-0.2.138.tar.gz", hash = "sha256:6f939be1a6a55b05cc1f20da3b9ce4f45fa710a75f499423c84f84f400ceef44", size = 655330, upload-time = "2026-12-23T23:11:53.496Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d1/71/fd98327245e0526c3e861816df3d07f0e6db079c030c340cc8759d6043cc/roadmodel-0.2.140.tar.gz", hash = "sha256:20add06cb04429de0cd26d08a62276fa53a76a9afba9020dc492376ff1724368", size = 675718, upload-time = "2026-12-27T18:30:17.494Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/07/c7/c30fc523b1a6bafd51f2a83c0f8b01477c8cc130c30501471d99674c326a/roadmodel-0.2.138-py3-none-any.whl", hash = "sha256:a48b5b9eee31c35e61609678736f97e4f571ba8de248a9ee3a2baa3dfcbbd174", size = 464381, upload-time = "2026-12-23T23:11:51.974Z" },
+    { url = "https://files.pythonhosted.org/packages/87/73/70e358e171819808f3dca4ea4494ab23fe82464d7755944d35fc025d6d5d/roadmodel-0.2.140-py3-none-any.whl", hash = "sha256:6868c212cdc3fa53f642f11d0172fbd9425880fc35daaa88310e96ae634c6133", size = 478580, upload-time = "2026-12-27T18:30:15.865Z" },
 ]
 
 [[package]]

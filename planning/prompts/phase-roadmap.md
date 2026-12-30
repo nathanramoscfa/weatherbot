@@ -28,6 +28,7 @@ Step 1 has `**Status:** Not started` directly under the `## Step 1`
 heading. If Stage 3 is a bare "OPEN THE PR", Stage 6 tells you to put
 findings in a "Follow-ups (non-blocking)" note after the completion
 line, a step's Status line sits after its `**Deploys:**` line, its
+STYLE RULES have no "Project setup rule", its
 Settings tables have no `Backup` row, or its ladder tables have no
 `Price` row, STOP
 and tell me the kit is stale — do not write the roadmap from it.
@@ -109,6 +110,15 @@ Carry forward anything `{{PRIOR}}` hands to this phase (its closing
 "inherits" line, its Not-in-scope items owned by this phase, and any
 carry-over checklist).
 
+**Phase 1 only:** when `{{PROJECT_ROADMAP}}`'s Phase 1 carries
+`#### 1.1 Project setup`, Step 1 is the setup step, by the template's
+Project setup rule. Its deliverables are the §1.1 rows, its acceptance
+criteria the "Proved by" column, and its `<task>` opens with the
+`<stage_0>` block. Every other step of the phase waits for it, and none
+is drawn in parallel with it. A project roadmap written before that rule
+has no such sub-section: plan the phase as it stands, and say so in one
+line of your summary.
+
 For **each step's** Settings table, classify the step first: its
 PRIMARY and SECONDARY category, its complexity, and whether it is novel
 problem-solving (the model selector's Steps 1 and 2 in
@@ -125,8 +135,11 @@ their series. The Model rationale explains the classification and,
 on the step's merits alone, the option that fits it best and what the
 other columns trade against it; never which column runs, a usage
 pool's state, which subscription has slack, or the Budget priority,
-and no user-context rule keyed to them. The Summary Table row and the
-step's selection block restate that best-fit option.
+and no user-context rule keyed to them. That best-fit option is also
+the step's overall recommendation: write it on a line of its own
+directly above the table, `**Suggested:** <model> · <level> on
+<platform> (<column> <rank>)`, copied from its cells in the ladder.
+The Summary Table row and the step's selection block restate it.
 
 Where `roadmodel` cannot be reached, run the model selector as the
 engine instead (prices from `@planning/model-tier-cost-scale.md`,
@@ -137,6 +150,15 @@ exclusion in the selector, write each step's backup model into its
 Settings table's Backup row with the backup's own platform and dial,
 and never name an older version of a series (GPT-6 Sol where GPT-6.1
 Sol runs, Opus 5 where Opus 5.5 does).
+
+For every step including QA, follow either table layout with
+**When to run:** and one **Suggested command** before the rationale.
+Check both against Execution Order and the parent's Sequencing &
+dependencies. Name all prerequisites (every branch at a join) and
+any explicitly parallel peers. Put the exact command on its own line,
+e.g. `/roadmap-step 2 4` for serial work or `/roadmap-step 2 4 --worktree`
+for a parallel step in a separate chat. Include any necessary path
+as the template directs. Use the actual phase ID and step number.
 
 Honor the template's style rules: 80-column prose, zero `{{...}}`
 tokens left, `**Status:** Not started` directly under the title and
